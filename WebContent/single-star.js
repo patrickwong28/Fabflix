@@ -40,6 +40,16 @@ function handleResult(resultData) {
 
     console.log("handleResult: populating star info from resultData");
 
+    // Get the current url and replace the end path with single-stars
+    const currentURL = window.location.href;
+    const baseURL = currentURL.split("single-star.html?id=")[0]
+    const moviePath = "single-movie.html?id=";
+    const movieListPath = "movie-list.html";
+
+    // populate the return home button
+    let homeButtonElement = jQuery("#return_home_btn")
+    homeButtonElement.append(`<a href="${baseURL + movieListPath}">Return Home</a>`)
+
     // populate the star info h3
     // find the empty h3 body by id "star_info"
     let starInfoElement = jQuery("#star_info");
@@ -57,8 +67,12 @@ function handleResult(resultData) {
     // Concatenate the html tags with resultData jsonObject to create table rows
     for (let i = 0; i < Math.min(10, resultData.length); i++) {
         let rowHTML = "";
+
+        let movieId = resultData[i]["movie_id"];
+        let movieTitle = resultData[i]["movie_title"];
+
         rowHTML += "<tr>";
-        rowHTML += "<th>" + resultData[i]["movie_title"] + "</th>";
+        rowHTML += "<th>" + `<a href=\"${baseURL + moviePath + movieId}\">${movieTitle}</a>` + "</th>";
         rowHTML += "<th>" + resultData[i]["movie_year"] + "</th>";
         rowHTML += "<th>" + resultData[i]["movie_director"] + "</th>";
         rowHTML += "</tr>";
