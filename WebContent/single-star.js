@@ -44,11 +44,10 @@ function handleResult(resultData) {
     const currentURL = window.location.href;
     const baseURL = currentURL.split("single-star.html?id=")[0]
     const moviePath = "single-movie.html?id=";
-    const movieListPath = "movie-list.html";
 
     // populate the return home button
     let homeButtonElement = jQuery("#return_home_btn")
-    homeButtonElement.append(`<a href="${baseURL + movieListPath}">Return Home</a>`)
+    homeButtonElement.append(`<a href="${baseURL}">Return Home</a>`)
 
     // populate the star info h3
     // find the empty h3 body by id "star_info"
