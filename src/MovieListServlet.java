@@ -42,19 +42,34 @@ public class MovieListServlet extends HttpServlet {
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
         try (Connection conn = dataSource.getConnection()) {
-            String query = "SELECT m.id, m.title, m.year, m.director, r.rating, " +
-                    "(SELECT GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') FROM genres_in_movies gm JOIN genres g ON gm.genreId = g.id WHERE gm.movieId = m.id) AS genres, " +
-                    "(SELECT GROUP_CONCAT(DISTINCT s.name SEPARATOR ', ') FROM stars_in_movies sm JOIN stars s ON sm.starId = s.id WHERE sm.movieId = m.id) AS stars " +
+            String query =
+                    "SELECT  m.id AS movieId, m.title, m.year, m.director, r.rating, " +
+                    "    ( " +
+                    "        SELECT GROUP_CONCAT(g.name ORDER BY g.name SEPARATOR ', ') " +
+                    "        FROM genres_in_movies gm " +
+                    "        JOIN genres g ON gm.genreId = g.id " +
+                    "        WHERE gm.movieId = m.id " +
+                    "        LIMIT 3 " +
+                    "    ) AS genres, " +
+                    "    ( " +
+                    "        SELECT GROUP_CONCAT(s.name ORDER BY s.name SEPARATOR ', ') " +
+                    "        FROM stars_in_movies sm " +
+                    "        JOIN stars s ON sm.starId = s.id " +
+                    "        WHERE sm.movieId = m.id " +
+                    "        LIMIT 3 " +
+                    "    ) AS stars, " +
+                    "    ( " +
+                    "        SELECT GROUP_CONCAT(s.id ORDER BY s.id SEPARATOR ', ') " +
+                    "        FROM stars_in_movies sm " +
+                    "        JOIN stars s ON sm.starId = s.id " +
+                    "        WHERE sm.movieId = m.id " +
+                    "        LIMIT 3 " +
+                    "    ) AS starIds " +
                     "FROM movies m " +
                     "JOIN ratings r ON m.id = r.movieId " +
                     "ORDER BY r.rating DESC " +
                     "LIMIT 20;";
 
-
-//            String query = "SELECT m.id, m.title, m.year, m.director, r.rating FROM movies m " +
-//                    "JOIN ratings r ON m.id = r.movieId " +
-//                    "ORDER BY r.rating DESC " +
-//                    "LIMIT 20;";
 
             PreparedStatement statement = conn.prepareStatement(query);
             ResultSet rs = statement.executeQuery();
@@ -68,6 +83,8 @@ public class MovieListServlet extends HttpServlet {
                 String genres = rs.getString("genres");
                 String stars = rs.getString("stars");
                 double rating = rs.getDouble("rating");
+                String movieId = rs.getString("movieId");
+                String starId = rs.getString("starIds");
 
                 // Create a JsonObject based on the data we retrieve from rs
                 JsonObject jsonObject = new JsonObject();
@@ -78,6 +95,8 @@ public class MovieListServlet extends HttpServlet {
                 jsonObject.addProperty("movie_rating", rating);
                 jsonObject.addProperty("movie_genres", genres);
                 jsonObject.addProperty("movie_stars", stars);
+                jsonObject.addProperty("movie_id", movieId);
+                jsonObject.addProperty("star_ids", starId);
 
                 jsonArray.add(jsonObject);
             }
