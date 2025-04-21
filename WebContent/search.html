@@ -1,0 +1,76 @@
+<!-- This example is following frontend and backend separation.
+
+    This .html performs two steps:
+    1. Create a html template skeleton, with all the elements defined (some left empty) and named with ids.
+    2. Load index.js to populate the data into empty elements.
+    -->
+
+<!doctype html>
+<html lang="en">
+<head>
+
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+          integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+    <title>Movie List</title>
+</head>
+<body>
+<nav>
+    <button><a href=".">Home</a></button>
+    <button><a href="search.html">Search</a></button>
+    <button><a href="browse.html">Browse</a></button>
+</nav>
+<h1>Search</h1>
+<div>
+    <form id="search-form" class="form-inline" method="get" action="#">
+        <div class="form-group mx-2">
+            <label for="title" class="mr-2">Title:</label>
+            <input type="text" class="form-control" id="title" name="title">
+        </div>
+        <div class="form-group mx-2">
+            <label for="year" class="mr-2">Year:</label>
+            <input type="number" class="form-control" id="year" name="year">
+        </div>
+        <div class="form-group mx-2">
+            <label for="director" class="mr-2">Director:</label>
+            <input type="text" class="form-control" id="director" name="director">
+        </div>
+        <div class="form-group mx-2">
+            <label for="star" class="mr-2">Star:</label>
+            <input type="text" class="form-control" id="star" name="star">
+        </div>
+        <button type="submit" class="btn btn-primary mx-2">Search</button>
+    </form>
+
+</div>
+<h3 id="movie_list_info"></h3>
+<table id=movie_table class="table table-striped">
+    <thead>
+    <tr>
+        <th>Movie Title</th>
+        <th>Release Year</th>
+        <th>Director</th>
+        <th>Genres (First Three)</th>
+        <th>Stars (First Three)</th>
+        <th>Movie Rating</th>
+        <th>
+    </tr>
+    </thead>
+    <tbody id=movie_table_body></tbody>
+</table>
+
+<!-- Load jQuery and Bootstrap JS -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+<script src="search.js"></script>
+</body>
+
+
+</html>
