@@ -3,6 +3,10 @@ package Models;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -98,5 +102,51 @@ public class Movie {
         jsonObject.add("movieStars", starsArray);
 
         return jsonObject;
+    }
+
+    // global helper functions
+    public static List<Movie> getMoviesFromSql(ResultSet resultSet) throws SQLException {
+        List<Movie> movies = new ArrayList<>();
+        while (resultSet.next()) {
+            Movie movie = new Movie.MovieBuilder()
+                    .setId(resultSet.getString("id"))
+                    .setTitle(resultSet.getString("title"))
+                    .setYear(resultSet.getString("year"))
+                    .setDirector(resultSet.getString("director"))
+                    .setRating(resultSet.getString("rating"))
+                    .build();
+            movies.add(movie);
+        }
+        return movies;
+    }
+
+    public static void decorateMoviesWithGenres(List<Movie> movies, Connection connection, String genreQuery) throws SQLException {
+        for (Movie movie : movies) {
+            try (PreparedStatement preparedStatement = connection.prepareStatement(genreQuery)) {
+                preparedStatement.setString(1, movie.getId());
+                try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                    while (resultSet.next()) {
+                        String genre = resultSet.getString("name");
+                        movie.addGenre(genre);
+                    }
+                }
+            }
+        }
+    }
+
+    public static void decorateMoviesWithStars(List<Movie> movies, Connection connection, String starsQuery) throws SQLException {
+        for (Movie movie : movies) {
+            try (PreparedStatement preparedStatement = connection.prepareStatement(starsQuery)) {
+                preparedStatement.setString(1, movie.getId());
+                try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                    while (resultSet.next()) {
+                        String starName = resultSet.getString("name");
+                        String starId = resultSet.getString("id");
+                        Star star = new Star(starId, starName);
+                        movie.addStar(star);
+                    }
+                }
+            }
+        }
     }
 }

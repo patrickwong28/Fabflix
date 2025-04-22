@@ -25,8 +25,8 @@ public class SearchServlet extends HttpServlet {
 
     public static final String GENRE_QUERY =
             "SELECT G.name " +
-            "FROM genres as G " +
-            "JOIN genres_in_movies as GIM on G.id = GIM.genreId " +
+            "FROM genres AS G " +
+            "JOIN genres_in_movies AS GIM on G.id = GIM.genreId " +
             "WHERE GIM.movieId = ? " +
             "LIMIT 3";
 
@@ -46,6 +46,7 @@ public class SearchServlet extends HttpServlet {
             e.printStackTrace();
         }
     }
+
     private PreparedStatement searchQueryBuilder(HttpServletRequest request, Connection connection) throws SQLException  {
         String searchQuery =
                 "SELECT DISTINCT M.id, M.title, M.year, M.director, R.rating " +
@@ -110,53 +111,6 @@ public class SearchServlet extends HttpServlet {
         return statement;
     }
 
-
-    private List<Movie> getMoviesFromSql(ResultSet resultSet) throws SQLException {
-        List<Movie> movies = new ArrayList<>();
-        while (resultSet.next()) {
-            Movie movie = new Movie.MovieBuilder()
-                    .setId(resultSet.getString("id"))
-                    .setTitle(resultSet.getString("title"))
-                    .setYear(resultSet.getString("year"))
-                    .setDirector(resultSet.getString("director"))
-                    .setRating(resultSet.getString("rating"))
-                    .build();
-            movies.add(movie);
-        }
-        return movies;
-    }
-
-    void decorateMoviesWithGenres(List<Movie> movies, Connection connection) throws SQLException {
-            for (Movie movie : movies) {
-                try (PreparedStatement preparedStatement = connection.prepareStatement(GENRE_QUERY)) {
-                    preparedStatement.setString(1, movie.getId());
-                    try (ResultSet resultSet = preparedStatement.executeQuery()) {
-                        while (resultSet.next()) {
-                            String genre = resultSet.getString("name");
-                            movie.addGenre(genre);
-                        }
-                    }
-                }
-            }
-    }
-
-    void decorateMoviesWithStars(List<Movie> movies, Connection connection) throws SQLException {
-        for (Movie movie : movies) {
-            try (PreparedStatement preparedStatement = connection.prepareStatement(STARS_QUERY)) {
-                preparedStatement.setString(1, movie.getId());
-                try (ResultSet resultSet = preparedStatement.executeQuery()) {
-                    while (resultSet.next()) {
-                        String starName = resultSet.getString("name");
-                        String starId = resultSet.getString("id");
-                        Star star = new Star(starId, starName);
-                        movie.addStar(star);
-                    }
-                }
-            }
-        }
-    }
-
-
     /**
      * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse
      * response)
@@ -168,9 +122,9 @@ public class SearchServlet extends HttpServlet {
             PreparedStatement statement = searchQueryBuilder(request, connection);
             ResultSet resultSet = statement.executeQuery();
 
-            List<Movie> movies = getMoviesFromSql(resultSet);
-            decorateMoviesWithGenres(movies, connection);
-            decorateMoviesWithStars(movies, connection);
+            List<Movie> movies = Movie.getMoviesFromSql(resultSet);
+            Movie.decorateMoviesWithGenres(movies, connection, GENRE_QUERY);
+            Movie.decorateMoviesWithStars(movies, connection, STARS_QUERY);
 
             JsonArray jsonArray = new JsonArray();
             for (Movie movie : movies) {
