@@ -18,32 +18,42 @@
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
           integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
 
-    <title>Movie List</title>
+    <title>Fabflix Search</title>
 </head>
 <body>
-<nav>
-    <button><a href=".">Home</a></button>
-    <button><a href="search.html">Search</a></button>
-    <button><a href="browse.html">Browse</a></button>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <a class="navbar-brand" href="#">Fabflix</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" href=".">Home</a>
+            </li>
+            <li class="nav-item active">
+                <a class="nav-link" href="search.html">Search<span class="sr-only">(current)</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="browse.html">Browse</a>
+            </li>
+        </ul>
+    </div>
 </nav>
-<h1>Search</h1>
+<h1 class="p-4">Search</h1>
 <div>
     <form id="search-form" class="form-inline" method="get" action="#">
         <div class="form-group mx-2">
-            <label for="title" class="mr-2">Title:</label>
-            <input type="text" class="form-control" id="title" name="title">
+            <input type="text" placeholder="Title" class="form-control" id="title" name="title">
         </div>
         <div class="form-group mx-2">
-            <label for="year" class="mr-2">Year:</label>
-            <input type="number" class="form-control" id="year" name="year">
+            <input type="number" placeholder="Year" class="form-control" id="year" name="year">
         </div>
         <div class="form-group mx-2">
-            <label for="director" class="mr-2">Director:</label>
-            <input type="text" class="form-control" id="director" name="director">
+            <input type="text" placeholder="Director Name" class="form-control" id="director" name="director">
         </div>
         <div class="form-group mx-2">
-            <label for="star" class="mr-2">Star:</label>
-            <input type="text" class="form-control" id="star" name="star">
+            <input type="text" placeholder="Star Name" class="form-control" id="star" name="star">
         </div>
         <button type="submit" class="btn btn-primary mx-2">Search</button>
     </form>
