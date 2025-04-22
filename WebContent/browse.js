@@ -1,3 +1,19 @@
+function getParameterByName(target) {
+    // Get request URL
+    let url = window.location.href;
+    // Encode target parameter name to url encoding
+    target = target.replace(/[\[\]]/g, "\\$&");
+
+    // Ues regular expression to find matched parameter value
+    let regex = new RegExp("[?&]" + target + "(=([^&#]*)|&|#|$)"),
+        results = regex.exec(url);
+    if (!results) return null;
+    if (!results[2]) return '';
+
+    // Return the decoded parameter value
+    return decodeURIComponent(results[2].replace(/\+/g, " "));
+}
+
 function handleSearchResult(resultData) {
     let movieTableBodyElement = jQuery("#movie_table_body");
     movieTableBodyElement.empty();
@@ -54,20 +70,9 @@ function handleHyperlinks(resultData) {
     let genreListElement = jQuery("#genre_list");
     genreListElement.append("<span> | </span>");
     for (let genre of resultData) {
-        genreListElement.append("<a href='#'>" + genre + "</a>");
+        genreListElement.append("<a href=browse.html?genre=" + genre + ">" + genre + "</a>");
         genreListElement.append("<span> | </span>");
     }
-
-    genreListElement.on("click", "a", function (e) {
-        e.preventDefault();
-        const currentGenre = e.target.textContent;
-
-        jQuery.ajax({
-            url: "api/search?genre=" + currentGenre,
-            method: "GET",
-            success: (resultData) => handleSearchResult(resultData)
-        });
-    });
 
     const alphanumericArray = [
         "A","B","C","D","E","F","G",
@@ -81,21 +86,34 @@ function handleHyperlinks(resultData) {
     let alphanumericListElement = jQuery("#alphanumeric_list");
     alphanumericListElement.append("<span> | </span>");
     for (let char of alphanumericArray) {
-        alphanumericListElement.append("<a href='#'>" + char + "</a>");
+        alphanumericListElement.append("<a href=browse.html?letter=" + char + ">" + char + "</a>");
         alphanumericListElement.append("<span> | </span>");
     }
+}
 
-    alphanumericListElement.on("click", "a",  function (e) {
-        e.preventDefault();
-        const currentLetter = e.target.textContent;
+const letterParam = getParameterByName("letter");
+const genreParam = getParameterByName("genre");
 
+if (letterParam || genreParam) {
+    jQuery("#browse_container").hide();
+    jQuery("#table_container").show();
+
+    if (letterParam) {
         jQuery.ajax({
-            url: "api/search?letter=" + currentLetter,
+            url: "api/search?letter=" + letterParam,
             method: "GET",
             success: (resultData) => handleSearchResult(resultData)
         });
-    })
+    }
+    else {
+        jQuery.ajax({
+            url: "api/search?genre=" + genreParam,
+            method: "GET",
+            success: (resultData) => handleSearchResult(resultData)
+        });
+    }
 }
+
 
 jQuery.ajax({
     dataType: "json",

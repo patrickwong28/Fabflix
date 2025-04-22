@@ -18,28 +18,32 @@
     <button><a href="browse.html">Browse</a></button>
 </nav>
 <h1>Browse</h1>
-<div class="container my-4">
-    <h4 class="mb-3">Genres</h4>
-    <div id="genre_list"></div>
+<div id="browse_container">
+    <div class="container my-4">
+        <h4 class="mb-3">Genres</h4>
+        <div id="genre_list"></div>
 
-    <h4 class="mt-4 mb-3">Alphanumeric</h4>
-    <div id="alphanumeric_list"></div>
+        <h4 class="mt-4 mb-3">Alphanumeric</h4>
+        <div id="alphanumeric_list"></div>
+    </div>
 </div>
+<div id="table_container" style="display: none;">
 <h3 id="movie_list_info"></h3>
-<table id=movie_table class="table table-striped">
-    <thead>
-    <tr>
-        <th>Movie Title</th>
-        <th>Release Year</th>
-        <th>Director</th>
-        <th>Genres (First Three)</th>
-        <th>Stars (First Three)</th>
-        <th>Movie Rating</th>
-        <th>
-    </tr>
-    </thead>
-    <tbody id=movie_table_body></tbody>
-</table>
+    <table id=movie_table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Movie Title</th>
+            <th>Release Year</th>
+            <th>Director</th>
+            <th>Genres (First Three)</th>
+            <th>Stars (First Three)</th>
+            <th>Movie Rating</th>
+            <th>
+        </tr>
+        </thead>
+        <tbody id=movie_table_body></tbody>
+    </table>
+</div>
 
 <!-- Load jQuery and Bootstrap JS -->
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
