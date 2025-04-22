@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+          integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+    <title>Browse Movies</title>
+</head>
+<body>
+<nav>
+    <button><a href=".">Home</a></button>
+    <button><a href="search.html">Search</a></button>
+    <button><a href="browse.html">Browse</a></button>
+</nav>
+<h1>Browse</h1>
+<div class="container my-4">
+    <h4 class="mb-3">Genres</h4>
+    <div id="genre_list"></div>
+
+    <h4 class="mt-4 mb-3">Alphanumeric</h4>
+    <div id="alphanumeric_list"></div>
+</div>
+<h3 id="movie_list_info"></h3>
+<table id=movie_table class="table table-striped">
+    <thead>
+    <tr>
+        <th>Movie Title</th>
+        <th>Release Year</th>
+        <th>Director</th>
+        <th>Genres (First Three)</th>
+        <th>Stars (First Three)</th>
+        <th>Movie Rating</th>
+        <th>
+    </tr>
+    </thead>
+    <tbody id=movie_table_body></tbody>
+</table>
+
+<!-- Load jQuery and Bootstrap JS -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+<script src="browse.js"></script>
+</body>
+
+
+</html>

@@ -49,31 +49,62 @@ public class SearchServlet extends HttpServlet {
     private PreparedStatement searchQueryBuilder(HttpServletRequest request, Connection connection) throws SQLException  {
         String searchQuery =
                 "SELECT DISTINCT M.id, M.title, M.year, M.director, R.rating " +
-                        "FROM movies AS M " +
-                        "JOIN ratings AS R ON M.id = R.movieId " +
-                        "JOIN stars_in_movies AS SIM ON M.id = SIM.movieId " +
-                        "JOIN stars AS S ON S.id = SIM.starId " +
-                        "WHERE M.title LIKE CONCAT('%', ?, '%') " +
-                        "AND M.director LIKE CONCAT('%', ?, '%') " +
-                        "AND S.name LIKE CONCAT('%', ?, '%') ";
+                "FROM movies AS M " +
+                "JOIN ratings AS R ON M.id = R.movieId ";
 
-        String title = request.getParameter("title");
-        String year = request.getParameter("year");
-        String director = request.getParameter("director");
-        String star = request.getParameter("star");
+        PreparedStatement statement;
 
-        if (!year.isEmpty()) {
-            searchQuery += "AND M.year = ?";
+        String genre = request.getParameter("genre");
+        String letter = request.getParameter("letter");
+
+        if (genre != null) {
+            searchQuery += "JOIN genres_in_movies AS GIM ON GIM.movieId = M.id ";
+            searchQuery += "JOIN genres AS G ON G.id = GIM.genreId ";
+            searchQuery += "WHERE G.name = ? ";
+            searchQuery += "LIMIT 20";
+
+            statement = connection.prepareStatement(searchQuery);
+            statement.setString(1, genre);
         }
-        searchQuery += "LIMIT 20";
 
-        PreparedStatement statement = connection.prepareStatement(searchQuery);
+        else if (letter != null) {
+            if (letter.equals("*")) {
+                searchQuery += "WHERE M.title REGEXP '^[^a-zA-Z0-9]' ";
+                searchQuery += "LIMIT 20";
+                statement = connection.prepareStatement(searchQuery);
+            }
+            else {
+                searchQuery += "WHERE M.title LIKE CONCAT(?, '%') ";
+                searchQuery += "LIMIT 20";
 
-        statement.setString(1, title);
-        statement.setString(2, director);
-        statement.setString(3, star);
-        if (!year.isEmpty()) {
-            statement.setString(4, year);
+                statement = connection.prepareStatement(searchQuery);
+                statement.setString(1, letter);
+            }
+        }
+        else {
+            String title = request.getParameter("title");
+            String year = request.getParameter("year");
+            String director = request.getParameter("director");
+            String star = request.getParameter("star");
+
+            searchQuery += "JOIN stars_in_movies AS SIM ON M.id = SIM.movieId ";
+            searchQuery += "JOIN stars AS S ON S.id = SIM.starId ";
+            searchQuery += "WHERE M.title LIKE CONCAT('%', ?, '%') ";
+            searchQuery += "AND M.director LIKE CONCAT('%', ?, '%') ";
+            searchQuery += "AND S.name LIKE CONCAT('%', ?, '%') ";
+            if (!year.isEmpty()) {
+                searchQuery += "AND M.year = ?";
+            }
+            searchQuery += "LIMIT 20";
+
+            statement = connection.prepareStatement(searchQuery);
+
+            statement.setString(1, title);
+            statement.setString(2, director);
+            statement.setString(3, star);
+            if (!year.isEmpty()) {
+                statement.setString(4, year);
+            }
         }
 
         return statement;
