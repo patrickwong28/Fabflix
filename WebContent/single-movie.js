@@ -73,7 +73,7 @@ function handleResult(resultData) {
 
         // Iterate through the starMap create an anchor tag for each star and concatenate them
         const starsHTML = Object.entries(starMap)
-            .map(([id, name]) => `<a href="${baseURL + starPath + id}">${name}</a>`)
+            .map(([id, name]) => `<a href=\"${baseURL + starPath + id}">${name}</a>`)
             .join(", ");
 
         let rowHTML = "";
