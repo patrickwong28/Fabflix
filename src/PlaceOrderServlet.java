@@ -81,7 +81,7 @@ public class PlaceOrderServlet extends HttpServlet {
             PreparedStatement preparedStatementTwo;
 
             HttpSession session = request.getSession(true);
-            HashMap<String, Integer> cartItems = (HashMap<String, Integer) session.getAttribute("shoppingCart");
+            HashMap<String, Integer> cartItems = (HashMap<String, Integer>) session.getAttribute("shoppingCart");
             java.sql.Date today = new java.sql.Date(System.currentTimeMillis());
 
             for (String key : cartItems.keySet()) {
