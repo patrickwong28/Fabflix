@@ -37,6 +37,9 @@ function handleResult(resultData) {
     // Find the empty table body by id "movie_table_body"
     let movieTableBodyElement = jQuery("#movie_table_body");
 
+    let goBackElement = jQuery("#go_back");
+    goBackElement.attr("href", sessionStorage.getItem("previousPage"));
+
     // Concatenate the html tags with resultData jsonObject to create table rows
     for (let i = 0; i < Math.min(10, resultData.length); i++) {
         let rowHTML = "";

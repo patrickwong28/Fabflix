@@ -39,6 +39,9 @@ function getParameterByName(target) {
 function handleResult(resultData) {
     let movieTableBodyElement = jQuery("#movie_table_body");
 
+    let goBackElement = jQuery("#go_back");
+    goBackElement.attr("href", sessionStorage.getItem("previousPage"));
+
     for (let i = 0; i < Math.min(20, resultData.length); i++) {
         let rowHTML = "";
         let movieId = resultData[i]["movieId"];

@@ -19,6 +19,10 @@ function getParameterByName(target) {
     return decodeURIComponent(results[2].replace(/\+/g, " "));
 }
 
+function saveCurrentPage() {
+    sessionStorage.setItem("previousPage", window.location.href);
+}
+
 function populateTable(resultData, tableElement, pageSize) {
     let movies = resultData["movies"];
 
@@ -29,7 +33,7 @@ function populateTable(resultData, tableElement, pageSize) {
         const moviePath = "single-movie.html?id=";
 
         rowHTML += "<tr>";
-        rowHTML += "<th>" + `<a href="${moviePath + movieId}">${movies[i]["movieTitle"]}</a>` + "</th>";
+        rowHTML += "<th>" + `<a href="${moviePath + movieId}" onclick="saveCurrentPage()">${movies[i]["movieTitle"]}</a>` + "</th>";
         rowHTML += "<th>" + movies[i]["movieYear"] + "</th>";
         rowHTML += "<th>" + movies[i]["movieDirector"] + "</th>";
 
@@ -54,7 +58,7 @@ function populateTable(resultData, tableElement, pageSize) {
         for (let i = 0; i < Math.min(3, movieStars.length); i++) {
             const starName = movieStars[i]["starName"];
             const starId = movieStars[i]["starId"];
-            starString += `<a href="single-star.html?id=${starId}">${starName}</a>, `;
+            starString += `<a href="single-star.html?id=${starId}" onclick="saveCurrentPage()">${starName}</a>, `;
         }
 
         // remove the trailing ", "
