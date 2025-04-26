@@ -35,13 +35,17 @@ public class MovieListServlet extends HttpServlet {
                     "FROM genres AS G " +
                     "JOIN genres_in_movies AS GIM on G.id = GIM.genreId " +
                     "WHERE GIM.movieId = ? " +
+                    "ORDER BY G.name ASC " +
                     "LIMIT 3";
 
     public static final String STARS_QUERY =
-            "SELECT S.name, S.id " +
+            "SELECT S.name, S.id, COUNT(SIM2.movieId) AS movie_count " +
                     "FROM stars AS S " +
-                    "JOIN stars_in_movies AS SIM on S.id = SIM.starId " +
+                    "JOIN stars_in_movies AS SIM ON S.id = SIM.starId " +
+                    "JOIN stars_in_movies AS SIM2 ON S.id = SIM2.starId " +
                     "WHERE SIM.movieId = ? " +
+                    "GROUP BY S.id, S.name " +
+                    "ORDER BY movie_count DESC, S.name ASC "+
                     "LIMIT 3";
 
     private DataSource dataSource;

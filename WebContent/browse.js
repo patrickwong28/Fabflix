@@ -1,6 +1,17 @@
 function handleSearchResult(resultData, moviesPerPage) {
     const movieTableBody = jQuery("#movie_table_body");
     movieTableBody.empty();
+
+    let currentBrowse = jQuery("#current_browse");
+    let currentGenre = getParameterByName("genre");
+    let currentLetter = getParameterByName("letter");
+    if (currentGenre) {
+        currentBrowse.text("Current Genre: " + currentGenre);
+    }
+    else {
+        currentBrowse.text("Current letter: " + currentLetter);
+    }
+
     populateTable(resultData, movieTableBody, moviesPerPage);
     setupPagination(resultData, moviesPerPage);
 }
