@@ -91,60 +91,6 @@ function handleResult(resultData) {
 
         movieTableBodyElement.append(rowHTML);
     }
-    //
-    // console.log("handleResult: populating star info from resultData");
-    //
-    // // Get the current url and replace the end path with single-stars
-    // const currentURL = window.location.href;
-    // const baseURL = currentURL.split("single-movie.html?id=")[0]
-    // const starPath = "single-star.html?id=";
-    //
-    // // populate the star info h3
-    // // find the empty h3 body by id "movie_info"
-    // let movieInfoElement = jQuery("#movie_info");
-    //
-    // // append two html <p> created to the h3 body, which will refresh the page
-    // movieInfoElement.append("<p>Movie Name: " + resultData[0]["movieTitle"] + "</p>");
-    //
-    // console.log("handleResult: populating movie table from resultData");
-    //
-    // // Populate the star table
-    // // Find the empty table body by id "movie_table_body"
-    // let movieTableBodyElement = jQuery("#movie_table_body");
-    //
-    // // Concatenate the html tags with resultData jsonObject to create table rows
-    // for (let i = 0; i < Math.min(10, resultData.length); i++) {
-    //     // Split the names and ids of stars separated by a comma
-    //     const starNames = resultData[i]["starNames"].split(",");
-    //     const starIds = resultData[i]["starIds"].split(",");
-    //     const starMap = Object.fromEntries(
-    //         starIds.map((id, index) => [id.trim(), starNames[index].trim()])
-    //     );
-    //
-    //     // Iterate through the starMap create an anchor tag for each star and concatenate them
-    //     const starsHTML = Object.entries(starMap)
-    //         .map(([id, name]) => `<a href="${baseURL + starPath + id}">${name}</a>`)
-    //         .join(", ");
-    //
-    //
-    //     const genreNames = resultData[i]["genres"].split(",");
-    //     const genreHTML = genreNames
-    //         .map(genre => `<a href="browse.html?genre=${genre.trim()}&movieCount=10&sort=RatingDescTitleAsc&page=1">${genre}</a>`)
-    //         .join(", ");
-    //
-    //     let rowHTML = "";
-    //     rowHTML += "<tr>";
-    //     rowHTML += "<th>" + resultData[i]["movieTitle"] + "</th>";
-    //     rowHTML += "<th>" + resultData[i]["movieYear"] + "</th>";
-    //     rowHTML += "<th>" + resultData[i]["movieDirector"] + "</th>";
-    //     rowHTML += "<th>" + resultData[i]["movieRating"] + "</th>";
-    //     rowHTML += "<th>" + starsHTML + "</th>";
-    //     rowHTML += "<th>" + genreHTML + "</th>";
-    //     rowHTML += "</tr>";
-    //
-    //     // Append the row created to the table body, which will refresh the page
-    //     movieTableBodyElement.append(rowHTML);
-    // }
 }
 
 /**
