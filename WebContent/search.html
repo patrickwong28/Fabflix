@@ -1,0 +1,121 @@
+<!-- This example is following frontend and backend separation.
+
+    This .html performs two steps:
+    1. Create a html template skeleton, with all the elements defined (some left empty) and named with ids.
+    2. Load index.js to populate the data into empty elements.
+    -->
+
+<!doctype html>
+<html lang="en">
+<head>
+
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+          integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+
+    <title>Fabflix Search</title>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <a class="navbar-brand" href="#">Fabflix</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" href=".">Home</a>
+            </li>
+            <li class="nav-item active">
+                <a class="nav-link" href="search.html">Search<span class="sr-only">(current)</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="browse.html">Browse</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+<h1 class="p-4">Search</h1>
+<div>
+    <form id="search-form" class="form-inline" method="get" action="#">
+        <div class="form-group mx-2">
+            <input type="text" placeholder="Title" class="form-control" id="title" name="title">
+        </div>
+        <div class="form-group mx-2">
+            <input type="number" placeholder="Year" class="form-control" id="year" name="year">
+        </div>
+        <div class="form-group mx-2">
+            <input type="text" placeholder="Director Name" class="form-control" id="director" name="director">
+        </div>
+        <div class="form-group mx-2">
+            <input type="text" placeholder="Star Name" class="form-control" id="star" name="star">
+        </div>
+        <button type="submit" class="btn btn-primary mx-2">Search</button>
+    </form>
+
+</div>
+<div id="table_container" style="display: none;">
+    <div class="d-flex justify-content-end align-items-center m-4">
+        <div class="d-flex align-items-center mr-4">
+            <p class="mb-0 mr-2">Movies per page:</p>
+            <div>
+                <select id="page_dropdown" class="form-control">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </div>
+        <div class="d-flex align-items-center">
+            <p class="mb-0 mr-2">Sort by:</p>
+            <div>
+                <select id="sort_dropdown" class="form-control">
+                    <option value="RatingDescTitleAsc" selected>Rating ↓ Title ↑</option>
+                    <option value="RatingAscTitleDesc">Rating ↑ Title ↓</option>
+                    <option value="ratingAscTitleAsc">Rating ↑ Title ↑</option>
+                    <option value="ratingDescTitleDesc">Rating ↓ Title ↓</option>
+                    <option value="titleAscRatingDesc">Title ↑ Rating ↓</option>
+                    <option value="titleDescRatingAsc">Title ↓ Rating ↑</option>
+                    <option value="titleAscRatingAsc">Title ↑ Rating ↑</option>
+                    <option value="titleDescRatingDesc">Title ↓ Rating ↓</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <table id=movie_table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Movie Title</th>
+            <th>Release Year</th>
+            <th>Director</th>
+            <th>Genres (First Three)</th>
+            <th>Stars (First Three)</th>
+            <th>Movie Rating</th>
+            <th>
+        </tr>
+        </thead>
+        <tbody id=movie_table_body></tbody>
+    </table>
+    <div class="d-flex align-items-center m-4">
+        <button class="mr-2" id="previous_page">Previous</button>
+        <span class="mr-2 text-center" id="page_number"></span>
+        <button class="mr-2" id="next_page">Next</button>
+    </div>
+</div>
+
+<!-- Load jQuery and Bootstrap JS -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+<script src="helpers/helper.js"></script>
+<script src="search.js"></script>
+</body>
+
+
+</html>

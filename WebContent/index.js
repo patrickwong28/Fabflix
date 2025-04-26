@@ -1,67 +1,56 @@
+
 /**
  * Handles the data returned by the API, read the jsonObject and populate data into html elements
  * @param resultData jsonObject
  */
 
 function handleResult(resultData) {
-    console.log("handleResult: populating movie table from resultData");
-
-    // Populate the star table
-    // Find the empty table body by id "movie_table_body"
     let movieTableBodyElement = jQuery("#movie_table_body");
 
-    const baseURL = window.location.href;
-    const moviePath = "single-movie.html?id=";
-
-    // Concatenate the html tags with resultData jsonObject to create table rows
     for (let i = 0; i < Math.min(20, resultData.length); i++) {
         let rowHTML = "";
-        let movieId = resultData[i]["movie_id"];
+        let movieId = resultData[i]["movieId"];
+
+        const moviePath = "single-movie.html?id=";
 
         rowHTML += "<tr>";
-        rowHTML += "<th>" + `<a href=\"${baseURL + moviePath + movieId}\">${resultData[i]["movie_title"]}</a>` + "</th>";
-        rowHTML += "<th>" + resultData[i]["movie_year"] + "</th>";
-        rowHTML += "<th>" + resultData[i]["movie_director"] + "</th>";
+        rowHTML += "<th>" + `<a href="${moviePath + movieId}" onclick="saveCurrentPage()">${resultData[i]["movieTitle"]}</a>` + "</th>";
+        rowHTML += "<th>" + resultData[i]["movieYear"] + "</th>";
+        rowHTML += "<th>" + resultData[i]["movieDirector"] + "</th>";
 
-        // cap genres to 3
-        let movieGenres = resultData[i]["movie_genres"];
-        const genreArray = movieGenres.split(", ");
-
+        // appending genre (cap 3)
+        let movieGenres = resultData[i]["movieGenres"];
         let genreString = "";
-        for (let i = 0; i < Math.min(3, genreArray.length); i++) {
-            genreString += genreArray[i] + ", ";
+        for (let i = 0; i < Math.min(3, movieGenres.length); i++) {
+            genreString += movieGenres[i] + ", ";
         }
 
         // remove the trailing ", "
-        if (genreArray.length > 0) {
+        if (movieGenres.length > 0) {
             genreString = genreString.substring(0, genreString.length - 2);
         }
         rowHTML += "<th>" + genreString + "</th>";
 
-        // cap stars to 3
-        let movieStars = resultData[i]["movie_stars"];
-        let starIds = resultData[i]["star_ids"];
-        const starArray = movieStars.split(", ");
-        const idArray = starIds.split(", ");
+
+        // appending stars (cap 3)
+        let movieStars = resultData[i]["movieStars"];
 
         let starString = "";
-        for (let i = 0; i < Math.min(3, starArray.length); i++) {
-            const starName = starArray[i];
-            const starId = idArray[i];
-            starString += `<a href="single-star.html?id=${starId}">${starName}</a>, `;
+        for (let i = 0; i < Math.min(3, movieStars.length); i++) {
+            const starName = movieStars[i]["starName"];
+            const starId = movieStars[i]["starId"];
+            starString += `<a href="single-star.html?id=${starId}" onclick="saveCurrentPage()">${starName}</a>, `;
         }
 
-        if (starArray.length > 0) {
+        // remove the trailing ", "
+        if (movieStars.length > 0) {
             starString = starString.substring(0, starString.length - 2);
         }
 
         rowHTML += "<th>" + starString + "</th>";
-
-        rowHTML += "<th>" + resultData[i]["movie_rating"] + "</th>";
-
+        rowHTML += "<th>" + resultData[i]["movieRating"] + "</th>";
         rowHTML += "</tr>";
 
-        // Append the row created to the table body, which will refresh the page
         movieTableBodyElement.append(rowHTML);
     }
 }

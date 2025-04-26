@@ -1,3 +1,4 @@
+import Models.Movie;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -14,11 +15,34 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.List;
 
 // Declaring a WebServlet called SingleMovieServlet, which maps to url "/api/single-movie"
 @WebServlet(name = "SingleMovieServlet", urlPatterns = "/api/single-movie")
 public class SingleMovieServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
+
+    public static final String MOVIE_QUERY =
+            "SELECT M.id, M.title, M.year, M.director, R.rating " +
+                    "FROM movies AS M " +
+                    "JOIN ratings AS R ON M.id = R.movieId " +
+                    "WHERE M.id = ? ";
+
+    public static final String GENRE_QUERY =
+            "SELECT G.name " +
+                    "FROM genres AS G " +
+                    "JOIN genres_in_movies AS GIM on G.id = GIM.genreId " +
+                    "WHERE GIM.movieId = ? " +
+                    "ORDER BY G.name ASC ";
+
+    public static final String STARS_QUERY =
+            "SELECT S.name, S.id, COUNT(SIM2.movieId) AS movie_count " +
+                    "FROM stars AS S " +
+                    "JOIN stars_in_movies AS SIM ON S.id = SIM.starId " +
+                    "JOIN stars_in_movies AS SIM2 ON S.id = SIM2.starId " +
+                    "WHERE SIM.movieId = ? " +
+                    "GROUP BY S.id, S.name " +
+                    "ORDER BY movie_count DESC, S.name ASC ";
 
     // Create a dataSource which registered in web.xml
     private DataSource dataSource;
@@ -50,62 +74,20 @@ public class SingleMovieServlet extends HttpServlet {
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
         try (Connection conn = dataSource.getConnection()) {
-            // Get a connection from dataSource
-
-            // Construct a query with parameter represented by "?"
-            // Join on id to get the movies, stars in the movie, and ratings for the movie
-            // Figure out how to get all the genres for the movie parameterized by id
-            // Retrieve the title, year, directory, rating, genres (list), and stars (list) attributes
-            String query = "SELECT m.title, m.year, m.director, r.rating, " +
-                    "GROUP_CONCAT(DISTINCT s.name ORDER BY s.name SEPARATOR ', ') AS starNames, " +
-                    "GROUP_CONCAT(DISTINCT s.id ORDER BY s.name SEPARATOR ', ') AS starIds, " +
-                    "GROUP_CONCAT(DISTINCT g.name ORDER BY g.name SEPARATOR ', ') AS genres " +
-                    "FROM movies m " +
-                    "JOIN ratings r ON r.movieId = m.id " +
-                    "JOIN stars_in_movies sim ON m.id = sim.movieId " +
-                    "JOIN stars s ON sim.starId = s.id " +
-                    "JOIN genres_in_movies gim ON m.id = gim.movieId " +
-                    "JOIN genres g ON g.id = gim.genreId " +
-                    "WHERE m.id = ? " +
-                    "GROUP BY m.id, m.title, m.year, m.director, r.rating " +
-                    "";
-
-            // Declare our statement
-            PreparedStatement statement = conn.prepareStatement(query);
-
-            // Set the parameter represented by "?" in the query to the id we get from url,
-            // num 1 indicates the first "?" in the query
+            PreparedStatement statement = conn.prepareStatement(MOVIE_QUERY);
             statement.setString(1, id);
+            ResultSet resultSet = statement.executeQuery();
 
-            // Perform the query
-            ResultSet rs = statement.executeQuery();
+            List<Movie> movies = Movie.getMoviesFromSql(resultSet);
+            Movie.decorateMoviesWithGenres(movies, conn, GENRE_QUERY);
+            Movie.decorateMoviesWithStars(movies, conn, STARS_QUERY);
 
             JsonArray jsonArray = new JsonArray();
-
-            // Iterate through each row of rs
-            while (rs.next()) {
-                String movieTitle = rs.getString("title");
-                int movieYear = rs.getInt("year");
-                String movieDirector = rs.getString("director");
-                float movieRating = rs.getFloat("rating");
-                String starNames = rs.getString("starNames");
-                String starIds = rs.getString("starIds");
-                String genres = rs.getString("genres");
-
-                // Create a JsonObject based on the data we retrieve from rs
-
-                JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("movieTitle", movieTitle);
-                jsonObject.addProperty("movieYear", movieYear);
-                jsonObject.addProperty("movieDirector", movieDirector);
-                jsonObject.addProperty("movieRating", movieRating);
-                jsonObject.addProperty("starNames", starNames);
-                jsonObject.addProperty("starIds", starIds);
-                jsonObject.addProperty("genres", genres);
-
-                jsonArray.add(jsonObject);
+            for (Movie movie : movies) {
+                jsonArray.add(movie.toJsonObject());
             }
-            rs.close();
+
+            resultSet.close();
             statement.close();
 
             // Write JSON string to output
