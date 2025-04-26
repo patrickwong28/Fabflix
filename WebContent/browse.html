@@ -7,7 +7,7 @@
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
-          integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+          inhowtegrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
 
     <title>Fabflix Browse</title>
 </head>
@@ -42,7 +42,34 @@
     </div>
 </div>
 <div id="table_container" style="display: none;">
-<h3 id="movie_list_info"></h3>
+    <div class="d-flex justify-content-end align-items-center m-4">
+        <div class="d-flex align-items-center mr-4">
+            <p class="mb-0 mr-2">Movies per page:</p>
+            <div>
+                <select id="page_dropdown" class="form-control">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </div>
+        <div class="d-flex align-items-center">
+            <p class="mb-0 mr-2">Sort by:</p>
+            <div>
+                <select id="sort_dropdown" class="form-control">
+                    <option value="RatingDescTitleAsc" selected>Rating ↓ Title ↑</option>
+                    <option value="RatingAscTitleDesc">Rating ↑ Title ↓</option>
+                    <option value="ratingAscTitleAsc">Rating ↑ Title ↑</option>
+                    <option value="ratingDescTitleDesc">Rating ↓ Title ↓</option>
+                    <option value="titleAscRatingDesc">Title ↑ Rating ↓</option>
+                    <option value="titleDescRatingAsc">Title ↓ Rating ↑</option>
+                    <option value="titleAscRatingAsc">Title ↑ Rating ↑</option>
+                    <option value="titleDescRatingDesc">Title ↓ Rating ↓</option>
+                </select>
+            </div>
+        </div>
+    </div>
     <table id=movie_table class="table table-striped">
         <thead>
         <tr>
@@ -57,6 +84,11 @@
         </thead>
         <tbody id=movie_table_body></tbody>
     </table>
+    <div class="d-flex align-items-center m-4">
+        <button class="mr-2" id="previous_page">Previous</button>
+        <span class="mr-2 text-center" id="page_number"></span>
+        <button class="mr-2" id="next_page">Next</button>
+    </div>
 </div>
 
 <!-- Load jQuery and Bootstrap JS -->

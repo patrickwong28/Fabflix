@@ -20,19 +20,21 @@ function getParameterByName(target) {
 }
 
 function populateTable(resultData, tableElement, pageSize) {
-    for (let i = 0; i < Math.min(pageSize, resultData.length); i++) {
+    let movies = resultData["movies"];
+
+    for (let i = 0; i < Math.min(pageSize, movies.length); i++) {
         let rowHTML = "";
-        let movieId = resultData[i]["movieId"];
+        let movieId = movies[i]["movieId"];
 
         const moviePath = "single-movie.html?id=";
 
         rowHTML += "<tr>";
-        rowHTML += "<th>" + `<a href="${moviePath + movieId}">${resultData[i]["movieTitle"]}</a>` + "</th>";
-        rowHTML += "<th>" + resultData[i]["movieYear"] + "</th>";
-        rowHTML += "<th>" + resultData[i]["movieDirector"] + "</th>";
+        rowHTML += "<th>" + `<a href="${moviePath + movieId}">${movies[i]["movieTitle"]}</a>` + "</th>";
+        rowHTML += "<th>" + movies[i]["movieYear"] + "</th>";
+        rowHTML += "<th>" + movies[i]["movieDirector"] + "</th>";
 
         // appending genre (cap 3)
-        let movieGenres = resultData[i]["movieGenres"];
+        let movieGenres = movies[i]["movieGenres"];
         let genreString = "";
         for (let i = 0; i < Math.min(3, movieGenres.length); i++) {
             genreString += movieGenres[i] + ", ";
@@ -46,7 +48,7 @@ function populateTable(resultData, tableElement, pageSize) {
 
 
         // appending stars (cap 3)
-        let movieStars = resultData[i]["movieStars"];
+        let movieStars = movies[i]["movieStars"];
 
         let starString = "";
         for (let i = 0; i < Math.min(3, movieStars.length); i++) {
@@ -61,7 +63,7 @@ function populateTable(resultData, tableElement, pageSize) {
         }
 
         rowHTML += "<th>" + starString + "</th>";
-        rowHTML += "<th>" + resultData[i]["movieRating"] + "</th>";
+        rowHTML += "<th>" + movies[i]["movieRating"] + "</th>";
         rowHTML += "</tr>";
 
         tableElement.append(rowHTML);

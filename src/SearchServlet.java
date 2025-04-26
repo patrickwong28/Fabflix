@@ -51,13 +51,16 @@ public class SearchServlet extends HttpServlet {
         }
     }
 
-    private PreparedStatement searchQueryBuilder(HttpServletRequest request, Connection connection) throws SQLException  {
+    private String[] searchQueryBuilder(HttpServletRequest request) {
         String searchQuery =
                 "SELECT DISTINCT M.id, M.title, M.year, M.director, R.rating " +
                 "FROM movies AS M " +
                 "JOIN ratings AS R ON M.id = R.movieId ";
 
-        PreparedStatement statement;
+        String countQuery =
+                "SELECT COUNT(DISTINCT M.id) " +
+                "FROM movies AS M " +
+                "JOIN ratings AS R ON M.id = R.movieId ";
 
         String genre = request.getParameter("genre");
         String letter = request.getParameter("letter");
@@ -66,50 +69,106 @@ public class SearchServlet extends HttpServlet {
             searchQuery += "JOIN genres_in_movies AS GIM ON GIM.movieId = M.id ";
             searchQuery += "JOIN genres AS G ON G.id = GIM.genreId ";
             searchQuery += "WHERE G.name = ? ";
-            searchQuery += "LIMIT 20";
 
-            statement = connection.prepareStatement(searchQuery);
-            statement.setString(1, genre);
+            countQuery += "JOIN genres_in_movies AS GIM ON GIM.movieId = M.id ";
+            countQuery += "JOIN genres AS G ON G.id = GIM.genreId ";
+            countQuery += "WHERE G.name = ? ";
         }
-
+        else if (letter != null && letter.equals("*")) {
+            searchQuery += "WHERE M.title REGEXP '^[^a-zA-Z0-9]' ";
+            countQuery += "WHERE M.title REGEXP '^[^a-zA-Z0-9]' ";
+        }
         else if (letter != null) {
-            if (letter.equals("*")) {
-                searchQuery += "WHERE M.title REGEXP '^[^a-zA-Z0-9]' ";
-                searchQuery += "LIMIT 20";
-                statement = connection.prepareStatement(searchQuery);
-            }
-            else {
-                searchQuery += "WHERE M.title LIKE CONCAT(?, '%') ";
-                searchQuery += "LIMIT 20";
-
-                statement = connection.prepareStatement(searchQuery);
-                statement.setString(1, letter);
-            }
+            // if its alphanumeric
+            searchQuery += "WHERE M.title LIKE CONCAT(?, '%') ";
+            countQuery += "WHERE M.title LIKE CONCAT(?, '%') ";
         }
         else {
-            String title = request.getParameter("title");
-            String year = request.getParameter("year");
-            String director = request.getParameter("director");
-            String star = request.getParameter("star");
-
             searchQuery += "JOIN stars_in_movies AS SIM ON M.id = SIM.movieId ";
             searchQuery += "JOIN stars AS S ON S.id = SIM.starId ";
             searchQuery += "WHERE M.title LIKE CONCAT('%', ?, '%') ";
             searchQuery += "AND M.director LIKE CONCAT('%', ?, '%') ";
             searchQuery += "AND S.name LIKE CONCAT('%', ?, '%') ";
+
+            countQuery += "JOIN stars_in_movies AS SIM ON M.id = SIM.movieId ";
+            countQuery += "JOIN stars AS S ON S.id = SIM.starId ";
+            countQuery += "WHERE M.title LIKE CONCAT('%', ?, '%') ";
+            countQuery += "AND M.director LIKE CONCAT('%', ?, '%') ";
+            countQuery += "AND S.name LIKE CONCAT('%', ?, '%') ";
+
+            String year = request.getParameter("year");
             if (!year.isEmpty()) {
                 searchQuery += "AND M.year = ?";
+                countQuery += "AND M.year = ?";
             }
-            searchQuery += "LIMIT 20";
+        }
 
-            statement = connection.prepareStatement(searchQuery);
+        String sort = request.getParameter("sort");
 
-            statement.setString(1, title);
-            statement.setString(2, director);
-            statement.setString(3, star);
+        // Note: sorting
+        if (sort != null) {
+            if (sort.equals("ratingAscTitleAsc")) {
+                searchQuery += "ORDER BY R.rating ASC, M.title ASC ";
+            }
+            else if (sort.equals("ratingDescTitleDesc")) {
+                searchQuery += "ORDER BY R.rating DESC, M.title DESC ";
+            }
+            else if (sort.equals("RatingAscTitleDesc")) {
+                searchQuery += "ORDER BY R.rating ASC, M.title DESC ";
+            }
+            else if (sort.equals("RatingDescTitleAsc")) {
+                searchQuery += "ORDER BY R.rating DESC, M.title ASC ";
+            }
+            else if (sort.equals("titleAscRatingAsc")) {
+                searchQuery += "ORDER BY M.title ASC, R.rating ASC ";
+            }
+            else if (sort.equals("titleDescRatingDesc")) {
+                searchQuery += "ORDER BY M.title DESC, R.rating DESC ";
+            }
+            else if (sort.equals("titleAscRatingDesc")) {
+                searchQuery += "ORDER BY M.title ASC, R.rating DESC ";
+            }
+            else if (sort.equals("titleDescRatingAsc")) {
+                searchQuery += "ORDER BY M.title DESC, R.rating ASC ";
+            }
+        }
+
+        searchQuery += "LIMIT ? OFFSET ?";
+
+        return new String[] { searchQuery, countQuery };
+    }
+
+    private PreparedStatement fillQueryParameters(HttpServletRequest request, Connection connection, String query, String queryType) throws SQLException {
+        String genre = request.getParameter("genre");
+        String letter = request.getParameter("letter");
+        String title = request.getParameter("title");
+        String year = request.getParameter("year");
+        String director = request.getParameter("director");
+        String star = request.getParameter("star");
+
+        int moviesPerPage = Integer.parseInt(request.getParameter("movieCount"));
+        int currentPage = Integer.parseInt(request.getParameter("page"));
+        int offset = (currentPage - 1) * moviesPerPage;
+
+        PreparedStatement statement = connection.prepareStatement(query);
+        int index = 1;
+
+        if (genre != null) {
+            statement.setString(index++, genre);
+        } else if (letter != null && !letter.equals("*")) {
+            statement.setString(index++, letter);
+        } else {
+            statement.setString(index++, title);
+            statement.setString(index++, director);
+            statement.setString(index++, star);
             if (!year.isEmpty()) {
-                statement.setString(4, year);
+                statement.setString(index++, year);
             }
+        }
+
+        if (queryType.equals("search")) {
+            statement.setInt(index++, moviesPerPage);
+            statement.setInt(index, offset);
         }
 
         return statement;
@@ -123,19 +182,34 @@ public class SearchServlet extends HttpServlet {
         response.setContentType("application/json");
 
         try (Connection connection = dataSource.getConnection()) {
-            PreparedStatement statement = searchQueryBuilder(request, connection);
+            String[] currentSearchQueries = searchQueryBuilder(request);
+            String searchQuery = currentSearchQueries[0];
+            String countQuery = currentSearchQueries[1];
+
+            PreparedStatement statement = fillQueryParameters(request, connection, searchQuery, "search");
             ResultSet resultSet = statement.executeQuery();
 
             List<Movie> movies = Movie.getMoviesFromSql(resultSet);
             Movie.decorateMoviesWithGenres(movies, connection, GENRE_QUERY);
             Movie.decorateMoviesWithStars(movies, connection, STARS_QUERY);
 
+            PreparedStatement countStatement = fillQueryParameters(request, connection, countQuery, "count");
+            ResultSet countResultSet = countStatement.executeQuery();
+
+            int totalMovies = 0;
+            if (countResultSet.next()) {
+                totalMovies = countResultSet.getInt(1);
+            }
+
+            JsonObject jsonResponse = new JsonObject();
             JsonArray jsonArray = new JsonArray();
             for (Movie movie : movies) {
                 jsonArray.add(movie.toJsonObject());
             }
+            jsonResponse.addProperty("totalMovies", totalMovies);
+            jsonResponse.add("movies", jsonArray);
 
-            response.getWriter().write(jsonArray.toString());
+            response.getWriter().write(jsonResponse.toString());
             response.setStatus(HttpServletResponse.SC_OK);
 
         } catch (Exception e) {
