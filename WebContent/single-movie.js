@@ -45,11 +45,12 @@ function handleResult(resultData) {
     for (let i = 0; i < Math.min(20, resultData.length); i++) {
         let rowHTML = "";
         let movieId = resultData[i]["movieId"];
+        let movieTitle = resultData[i]["movieTitle"];
 
         const moviePath = "single-movie.html?id=";
 
         rowHTML += "<tr>";
-        rowHTML += "<th>" + `<a href="${moviePath + movieId}">${resultData[i]["movieTitle"]}</a>` + "</th>";
+        rowHTML += "<th>" + `<a href="${moviePath + movieId}">${movieTitle}</a>` + "</th>";
         rowHTML += "<th>" + resultData[i]["movieYear"] + "</th>";
         rowHTML += "<th>" + resultData[i]["movieDirector"] + "</th>";
 
@@ -87,10 +88,13 @@ function handleResult(resultData) {
 
         rowHTML += "<th>" + starString + "</th>";
         rowHTML += "<th>" + resultData[i]["movieRating"] + "</th>";
+        rowHTML += `<th><button class="btn btn-success add-to-cart-btn" data-movie-id="${movieId}" data-movie-title="${movieTitle}">Add to Cart</button></th>`;
         rowHTML += "</tr>";
 
         movieTableBodyElement.append(rowHTML);
     }
+
+    createAddToCartEventListeners(movieTableBodyElement);
 }
 
 /**

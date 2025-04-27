@@ -47,12 +47,16 @@ function handleResult(resultData) {
             starString = starString.substring(0, starString.length - 2);
         }
 
+        let movieTitle = resultData[i]["movieTitle"];
         rowHTML += "<th>" + starString + "</th>";
         rowHTML += "<th>" + resultData[i]["movieRating"] + "</th>";
+        rowHTML += `<th><button class="btn btn-success add-to-cart-btn" data-movie-id="${movieId}" data-movie-title="${movieTitle}">Add to Cart</button></th>`;
         rowHTML += "</tr>";
 
         movieTableBodyElement.append(rowHTML);
     }
+
+    createAddToCartEventListeners(movieTableBodyElement);
 }
 
 /**

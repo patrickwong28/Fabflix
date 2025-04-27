@@ -1,3 +1,4 @@
+import Models.Item;
 import Models.Movie;
 import Models.Star;
 import com.google.gson.JsonArray;
@@ -36,6 +37,9 @@ public class PlaceOrderServlet extends HttpServlet {
     private static final String INSERT_ITEM_QUERY =
             "INSERT INTO sales (customerId, movieId, saleDate) VALUES (?, ?, ?)";
 
+    private static final String SALES_COUNT_QUERY =
+            "SELECT COUNT(*) AS totalSales FROM sales";
+
     private DataSource dataSource;
 
     public void init(ServletConfig config) {
@@ -52,8 +56,8 @@ public class PlaceOrderServlet extends HttpServlet {
 
             String inputLastName = request.getParameter("lastName");
             String inputFirstName = request.getParameter("firstName");
-            String creditCardNumber = request.getParameter("creditCardNumber");
-            String expDate = request.getParameter("expiration");
+            String creditCardNumber = request.getParameter("cardNumber");
+            String expDate = request.getParameter("expirationDate");
 
             // verify that credit card exists in the database
             PreparedStatement preparedStatement = connection.prepareStatement(CREDIT_CARD_VERIFICATION_QUERY);
@@ -68,6 +72,12 @@ public class PlaceOrderServlet extends HttpServlet {
             resultSet.close();
             preparedStatement.close();
 
+            System.out.println("inputFirstName: " + inputFirstName);
+            System.out.println("inputLastName: " + inputLastName);
+            System.out.println("creditCardNumber: " + creditCardNumber);
+            System.out.println("expDate: " + expDate);
+            System.out.println("Found Credit Card: " + foundCreditCard);
+
             if (!foundCreditCard) {
                 JsonObject jsonObject = new JsonObject();
                 jsonObject.addProperty("errorMessage", "Invalid Credit Card");
@@ -76,33 +86,55 @@ public class PlaceOrderServlet extends HttpServlet {
                 return;
             }
 
+            // get total sales count before adding
+            int totalSalesCount = 0;
+            PreparedStatement countStatement = connection.prepareStatement(SALES_COUNT_QUERY);
+            ResultSet countResultSet = countStatement.executeQuery();
+            if (countResultSet.next()) {
+                totalSalesCount = countResultSet.getInt(1);
+            }
+            countResultSet.close();
+
             // add purchase to database
-            connection.setAutoCommit(false);
             PreparedStatement preparedStatementTwo;
 
             HttpSession session = request.getSession(true);
-            HashMap<String, Integer> cartItems = (HashMap<String, Integer>) session.getAttribute("shoppingCart");
+            int userId = (int) session.getAttribute("userId");
             java.sql.Date today = new java.sql.Date(System.currentTimeMillis());
+            HashMap<String, Item> cartItems = (HashMap<String, Item>) session.getAttribute("shoppingCart");
+            JsonArray jsonArray = new JsonArray();
 
-            for (String key : cartItems.keySet()) {
-                int itemCount = cartItems.get(key);
-
-                for (int i = 0; i < itemCount; i++) {
+            if (cartItems != null) {
+                connection.setAutoCommit(false);
+                for (String key : cartItems.keySet()) {
+                    JsonObject jsonObject = new JsonObject();
+                    Item item = cartItems.get(key);
                     preparedStatementTwo = connection.prepareStatement(INSERT_ITEM_QUERY);
-                    int userId = (int) session.getAttribute("userId");
 
                     preparedStatementTwo.setInt(1, userId);
-                    preparedStatementTwo.setString(2, key);
+                    preparedStatementTwo.setString(2, item.getMovieId());
                     preparedStatementTwo.setDate(3, today);
 
                     preparedStatementTwo.executeUpdate();
+
+                    totalSalesCount++;
+                    jsonObject.addProperty("userId", userId);
+                    jsonObject.addProperty("movieId", item.getMovieId());
+                    jsonObject.addProperty("movieTitle", key);
+                    jsonObject.addProperty("movieQuantity", item.getQuantity());
+                    jsonObject.addProperty("saleId", totalSalesCount);
+                    jsonArray.add(jsonObject);
+
+                    preparedStatementTwo.close();
                 }
+
+                connection.commit();
+                preparedStatement.close();
+                cartItems.clear();
+                session.setAttribute("shoppingCart", cartItems);
             }
 
-            cartItems.clear();
-            session.setAttribute("shoppingCart", cartItems);
-
-            connection.commit();
+            response.getWriter().write(jsonArray.toString());
 
             response.setStatus(HttpServletResponse.SC_OK);
 
