@@ -38,18 +38,25 @@ function populateTable(resultData, tableElement, pageSize) {
         rowHTML += "<th>" + movies[i]["movieYear"] + "</th>";
         rowHTML += "<th>" + movies[i]["movieDirector"] + "</th>";
 
-        // appending genre (cap 3)
         let movieGenres = movies[i]["movieGenres"];
         let genreString = "";
         for (let i = 0; i < Math.min(3, movieGenres.length); i++) {
-            genreString += movieGenres[i] + ", ";
+            const genre = movieGenres[i];
+            genreString += `<a href="browse.html?genre=${genre}&movieCount=10&sort=RatingDescTitleAsc&page=1">${genre}</a>, `;
         }
 
         // remove the trailing ", "
         if (movieGenres.length > 0) {
             genreString = genreString.substring(0, genreString.length - 2);
         }
+
         rowHTML += "<th>" + genreString + "</th>";
+
+
+
+
+
+
 
 
         // appending stars (cap 3)

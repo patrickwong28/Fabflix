@@ -155,9 +155,13 @@ public class SearchServlet extends HttpServlet {
 
         if (genre != null) {
             statement.setString(index++, genre);
-        } else if (letter != null && !letter.equals("*")) {
-            statement.setString(index++, letter);
-        } else {
+        }
+        else if (letter != null) {
+            if (!letter.equals("*")) {
+                statement.setString(index++, letter);
+            }
+        }
+        else {
             statement.setString(index++, title);
             statement.setString(index++, director);
             statement.setString(index++, star);

@@ -1,6 +1,7 @@
 function handleShoppingCartResult(resultData) {
     const shoppingCartBodyElement = jQuery("#shopping_cart_table_body");
     const moviePrice = 9.99;
+    let total = 0;
     shoppingCartBodyElement.empty();
 
     for (let i = 0; i < resultData.length; i++) {
@@ -10,11 +11,12 @@ function handleShoppingCartResult(resultData) {
         let movieId = resultData[i]["movieId"];
         let movieQuantity = resultData[i]["count"];
         let price = moviePrice * movieQuantity;
+        total += price;
 
         rowHTML += "<tr>";
         rowHTML += "<th>" + movieTitle + "</th>";
-        rowHTML += "<th>" + moviePrice + "</th>";
-        rowHTML += "<th>" + price + "</th>";
+        rowHTML += "<th>" + moviePrice.toFixed(2) + "</th>";
+        rowHTML += "<th>" + price.toFixed(2) + "</th>";
 
         // add subtract delete buttons
         rowHTML += "<th>";
@@ -30,6 +32,7 @@ function handleShoppingCartResult(resultData) {
 
         shoppingCartBodyElement.append(rowHTML);
     }
+    jQuery("#total_price").text("Total: $" + total.toFixed(2));
 }
 
 function updateCartDisplay() {

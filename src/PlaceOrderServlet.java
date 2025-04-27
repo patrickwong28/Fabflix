@@ -15,10 +15,7 @@ import javax.naming.NamingException;
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -37,8 +34,8 @@ public class PlaceOrderServlet extends HttpServlet {
     private static final String INSERT_ITEM_QUERY =
             "INSERT INTO sales (customerId, movieId, saleDate) VALUES (?, ?, ?)";
 
-    private static final String SALES_COUNT_QUERY =
-            "SELECT COUNT(*) AS totalSales FROM sales";
+    private static final String LAST_SALE_ID_QUERY =
+            "SELECT id FROM sales ORDER BY id DESC LIMIT 1";
 
     private DataSource dataSource;
 
@@ -86,18 +83,6 @@ public class PlaceOrderServlet extends HttpServlet {
                 return;
             }
 
-            // get total sales count before adding
-            int totalSalesCount = 0;
-            PreparedStatement countStatement = connection.prepareStatement(SALES_COUNT_QUERY);
-            ResultSet countResultSet = countStatement.executeQuery();
-            if (countResultSet.next()) {
-                totalSalesCount = countResultSet.getInt(1);
-            }
-            countResultSet.close();
-
-            // add purchase to database
-            PreparedStatement preparedStatementTwo;
-
             HttpSession session = request.getSession(true);
             int userId = (int) session.getAttribute("userId");
             java.sql.Date today = new java.sql.Date(System.currentTimeMillis());
@@ -106,30 +91,38 @@ public class PlaceOrderServlet extends HttpServlet {
 
             if (cartItems != null) {
                 connection.setAutoCommit(false);
+
+                PreparedStatement insertStatement = connection.prepareStatement(INSERT_ITEM_QUERY, Statement.RETURN_GENERATED_KEYS);
+
                 for (String key : cartItems.keySet()) {
-                    JsonObject jsonObject = new JsonObject();
                     Item item = cartItems.get(key);
-                    preparedStatementTwo = connection.prepareStatement(INSERT_ITEM_QUERY);
 
-                    preparedStatementTwo.setInt(1, userId);
-                    preparedStatementTwo.setString(2, item.getMovieId());
-                    preparedStatementTwo.setDate(3, today);
+                    insertStatement.setInt(1, userId);
+                    insertStatement.setString(2, item.getMovieId());
+                    insertStatement.setDate(3, today);
 
-                    preparedStatementTwo.executeUpdate();
+                    insertStatement.executeUpdate();
 
-                    totalSalesCount++;
-                    jsonObject.addProperty("userId", userId);
-                    jsonObject.addProperty("movieId", item.getMovieId());
-                    jsonObject.addProperty("movieTitle", key);
-                    jsonObject.addProperty("movieQuantity", item.getQuantity());
-                    jsonObject.addProperty("saleId", totalSalesCount);
-                    jsonArray.add(jsonObject);
+                    ResultSet generatedKeys = insertStatement.getGeneratedKeys();
+                    if (generatedKeys.next()) {
+                        int saleId = generatedKeys.getInt(1);
 
-                    preparedStatementTwo.close();
+                        JsonObject saleJson = new JsonObject();
+                        saleJson.addProperty("userId", userId);
+                        saleJson.addProperty("movieId", item.getMovieId());
+                        saleJson.addProperty("movieTitle", key);
+                        saleJson.addProperty("movieQuantity", item.getQuantity());
+                        saleJson.addProperty("saleId", saleId);
+
+                        jsonArray.add(saleJson);
+                    }
+                    generatedKeys.close();
+
                 }
 
                 connection.commit();
-                preparedStatement.close();
+                insertStatement.close();
+
                 cartItems.clear();
                 session.setAttribute("shoppingCart", cartItems);
             }
