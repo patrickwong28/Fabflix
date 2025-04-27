@@ -7,6 +7,7 @@ function handleSearchResult(resultData, moviesPerPage) {
 
     populateTable(resultData, movieTableBodyElement, moviesPerPage);
     setupPagination(resultData, moviesPerPage);
+    createAddToCartEventListeners(movieTableBodyElement);
 }
 
 function setupPagination(resultData, moviesPerPage) {
