@@ -2,7 +2,7 @@
 
 ## Video Links: 
 ### Project 1 Video: https://www.youtube.com/watch?v=jT-qqujZZYg
-### Project 2 Video:
+### Project 2 Video: https://www.youtube.com/watch?v=w5neR3bFtb0
 
 ## Substring matching
     Top of query...
