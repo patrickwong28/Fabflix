@@ -1,3 +1,7 @@
+/* global grecaptcha */
+
+console.log("Login.js loaded");
+
 function handleResult(res) {
     const pathParts = window.location.pathname.split("/");
     window.location.href = `/${pathParts[1]}/`;
@@ -21,6 +25,7 @@ jQuery(document).ready(function () {
 
         const email = jQuery("#email_input").val();
         const password = jQuery("#password_input").val();
+        const recaptchaResponse = grecaptcha.getResponse();
 
         jQuery.ajax({
             dataType: "json",
@@ -28,7 +33,8 @@ jQuery(document).ready(function () {
             url: "api/login",
             data: {
                 email: email,
-                password: password
+                password: password,
+                "g-recaptcha-response": recaptchaResponse,
             },
             success: (res) => handleResult(res),
             error: (res) => handleError(res)
