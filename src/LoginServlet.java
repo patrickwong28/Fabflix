@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.jasypt.util.password.StrongPasswordEncryptor;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -23,11 +24,11 @@ public class LoginServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     private DataSource dataSource;
 
-    final String PASSWORD_LOOKUP_QUERY = "SELECT c.id, c.email, c.password FROM customers c WHERE c.email = ? ";
-    final String RECAPTCHA_ERROR_MESSAGE = "Please try again, it looks like we couldn't verify you as a human this time";
-    final String EMAIL_ERROR_MESSAGE = "Invalid email";
-    final String PASSWORD_ERROR_MESSAGE = "Invalid password";
-    final String LOGIN_SUCCESS_MESSAGE = "Successfully logged in";
+    private final String PASSWORD_LOOKUP_QUERY = "SELECT c.id, c.email, c.password FROM customers c WHERE c.email = ? ";
+    private final String RECAPTCHA_ERROR_MESSAGE = "Please try again, it looks like we couldn't verify you as a human this time";
+    private final String EMAIL_ERROR_MESSAGE = "Invalid email";
+    private final String PASSWORD_ERROR_MESSAGE = "Invalid password";
+    private final String LOGIN_SUCCESS_MESSAGE = "Successfully logged in";
 
     public void init(ServletConfig config) {
         try {
@@ -83,7 +84,7 @@ public class LoginServlet extends HttpServlet {
             if (user != null) {
                 isUserFound = true;
                 request.getServletContext().log("Getting real password: " + user.getPassword());
-                isPasswordMatch = authenticatePassword(user.getPassword(), inputPassword);
+                isPasswordMatch = authenticatePassword(inputPassword, user.getPassword());
 
                 if (isPasswordMatch) {
 //                    HttpSession session = request.getSession(true);
@@ -165,7 +166,7 @@ public class LoginServlet extends HttpServlet {
         response.setStatus(statusCode);
     }
 
-    private boolean authenticatePassword(String password, String inputPassword) {
-        return password != null && password.equals(inputPassword);
+    private boolean authenticatePassword(String inputPassword, String encryptedPassword) {
+        return new StrongPasswordEncryptor().checkPassword(inputPassword, encryptedPassword);
     }
 }
