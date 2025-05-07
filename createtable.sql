@@ -68,3 +68,9 @@ CREATE TABLE ratings (
      numVotes INT NOT NULL,
      FOREIGN KEY (movieId) REFERENCES movies(id)
 );
+
+CREATE TABLE employees {
+    email VARCHAR(50) PRIMARY KEY,
+    password VARCHAR(20) NOT NULL,
+    fullname VARCHAR(100)
+};
