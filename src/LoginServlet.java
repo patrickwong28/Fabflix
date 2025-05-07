@@ -1,3 +1,4 @@
+import Models.User;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -9,6 +10,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.jasypt.util.password.StrongPasswordEncryptor;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -22,7 +24,11 @@ public class LoginServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     private DataSource dataSource;
 
-    final String query = "SELECT c.id, c.email, c.password FROM customers c WHERE c.email = ? ";
+    private final String PASSWORD_LOOKUP_QUERY = "SELECT c.id, c.email, c.password FROM customers c WHERE c.email = ? ";
+    private final String RECAPTCHA_ERROR_MESSAGE = "Please try again, it looks like we couldn't verify you as a human this time";
+    private final String EMAIL_ERROR_MESSAGE = "Invalid email";
+    private final String PASSWORD_ERROR_MESSAGE = "Invalid password";
+    private final String LOGIN_SUCCESS_MESSAGE = "Successfully logged in";
 
     public void init(ServletConfig config) {
         try {
@@ -36,77 +42,131 @@ public class LoginServlet extends HttpServlet {
         response.setContentType("application/json");
         PrintWriter out = response.getWriter();
 
-        // If session exists, redirect (how do I make it so that when they try to navigate to login when session
-        // exists, they get redirected to the main page without clicking the login button)
-//        HttpSession existingSession = request.getSession(false);
-//        if (existingSession != null && existingSession.getAttribute("userId") != null) {
+        String gRecaptchaResponse = request.getParameter("g-recaptcha-response");
+
+        // Verify reCAPTCHA
+//        try {
+//            RecaptchaVerifyUtils.verify(gRecaptchaResponse);
+//        } catch (Exception e) {
 //            JsonObject jsonObject = new JsonObject();
-//            jsonObject.addProperty("redirect", "index.html");
+//            jsonObject.addProperty("errorMessage", RECAPTCHA_ERROR_MESSAGE);
+//
+//            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+//
 //            out.write(jsonObject.toString());
-//            response.setStatus(200);
+//            out.close();
 //            return;
 //        }
 
+        try {
+            if (!verifyRecaptcha(gRecaptchaResponse, response, out)) return; // refactor
+        } catch (Exception e) {
+            handleErrorResponse(request, response, e, HttpServletResponse.SC_FORBIDDEN, out);
+            out.close();
+            return;
+        }
+
         String inputEmail = request.getParameter("email");
         String inputPassword = request.getParameter("password");
-
         request.getServletContext().log("Getting email: " + inputEmail);
         request.getServletContext().log("Getting password: " + inputPassword);
 
         try (Connection conn = dataSource.getConnection()) {
-            PreparedStatement statement = conn.prepareStatement(query);
-            statement.setString(1, inputEmail);
-            ResultSet rs = statement.executeQuery();
+//            PreparedStatement statement = conn.prepareStatement(PASSWORD_LOOKUP_QUERY);
+//            statement.setString(1, inputEmail);
+//            ResultSet rs = statement.executeQuery();
 
             JsonObject jsonObject = new JsonObject();
             boolean isUserFound = false;
             boolean isPasswordMatch = false;
 
-            if (rs.next()) {
-                int userId = rs.getInt("id");
-                String userEmail = rs.getString("email");
-                String userPassword = rs.getString("password");
-
-                request.getServletContext().log("Getting real password: " + userPassword);
-
+            User user = getUserCredentials(inputEmail, conn);
+            if (user != null) {
                 isUserFound = true;
-                isPasswordMatch = authenticatePassword(userPassword, inputPassword);
+                request.getServletContext().log("Getting real password: " + user.getPassword());
+                isPasswordMatch = authenticatePassword(inputPassword, user.getPassword());
+
                 if (isPasswordMatch) {
-                    HttpSession session = request.getSession(true);
-                    session.setAttribute("userId", userId);
-                    session.setAttribute("userEmail", userEmail);
-                    jsonObject.addProperty("message", "Login successful");
+//                    HttpSession session = request.getSession(true);
+//                    session.setAttribute("userId", userId);
+//                    session.setAttribute("userEmail", userEmail);
+                    createUserSession(request, user.getId(), user.getEmail()); // refactor
+                    jsonObject.addProperty("credentials", "test");
+                    jsonObject.addProperty("message", LOGIN_SUCCESS_MESSAGE);
                 }
             }
 
-            rs.close();
-            statement.close();
-
-            if (!isUserFound) throw new IllegalArgumentException("Invalid email");
-            else if (isUserFound && !isPasswordMatch) throw new IllegalArgumentException("Invalid password");
+            if (!isUserFound) throw new IllegalArgumentException(EMAIL_ERROR_MESSAGE);
+            else if (isUserFound && !isPasswordMatch) throw new IllegalArgumentException(PASSWORD_ERROR_MESSAGE);
 
             out.write(jsonObject.toString());
-            response.setStatus(200);
+            response.setStatus(HttpServletResponse.SC_OK);
         } catch (IllegalArgumentException e) {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("errorMessage", e.getMessage());
-            out.write(jsonObject.toString());
-
-            request.getServletContext().log("Error: ", e);
-            response.setStatus(401);
+//            JsonObject jsonObject = new JsonObject();
+//            jsonObject.addProperty("errorMessage", e.getMessage());
+//            out.write(jsonObject.toString());
+//            request.getServletContext().log("Error: ", e);
+//            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            handleErrorResponse(request, response, e, HttpServletResponse.SC_UNAUTHORIZED, out); // refactor
         } catch (Exception e) {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("errorMessage", e.getMessage());
-            out.write(jsonObject.toString());
-
-            request.getServletContext().log("Error", e);
-            response.setStatus(500);
+//            JsonObject jsonObject = new JsonObject();
+//            jsonObject.addProperty("errorMessage", e.getMessage());
+//            out.write(jsonObject.toString());
+//            request.getServletContext().log("Error", e);
+//            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            handleErrorResponse(request, response, e, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, out); // refactor
         } finally {
             out.close();
         }
     }
 
-    public boolean authenticatePassword(String password, String inputPassword) {
-        return password != null && password.equals(inputPassword);
+    private boolean verifyRecaptcha(String gRecaptchaResponse, HttpServletResponse response, PrintWriter out) throws IOException {
+        try {
+            RecaptchaVerifyUtils.verify(gRecaptchaResponse);
+            return true;
+        } catch (Exception e) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("errorMessage", RECAPTCHA_ERROR_MESSAGE);
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            out.write(jsonObject.toString());
+            out.close();
+            return false;
+        }
+    }
+
+    private User getUserCredentials(String email, Connection conn) throws Exception {
+        try (PreparedStatement statement = conn.prepareStatement(PASSWORD_LOOKUP_QUERY)) {
+            statement.setString(1, email);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    int userId = resultSet.getInt("id");
+                    String userEmail = resultSet.getString("email");
+                    String userPassword = resultSet.getString("password");
+                    return new User(userId, userEmail, userPassword);
+                }
+                else {
+                    return null;
+                }
+            }
+        }
+    }
+
+    private void createUserSession(HttpServletRequest request, int userId, String userEmail) {
+        HttpSession session = request.getSession(true);
+        session.setAttribute("userId", userId);
+        session.setAttribute("userEmail", userEmail);
+    }
+
+    private void handleErrorResponse(HttpServletRequest request, HttpServletResponse response, Exception e,
+                                     int statusCode, PrintWriter out) throws IOException {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("errorMessage", e.getMessage());
+        out.write(jsonObject.toString());
+        request.getServletContext().log("Error: ", e);
+        response.setStatus(statusCode);
+    }
+
+    private boolean authenticatePassword(String inputPassword, String encryptedPassword) {
+        return new StrongPasswordEncryptor().checkPassword(inputPassword, encryptedPassword);
     }
 }

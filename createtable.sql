@@ -69,8 +69,8 @@ CREATE TABLE ratings (
      FOREIGN KEY (movieId) REFERENCES movies(id)
 );
 
-CREATE TABLE employees {
-    email VARCHAR(50) PRIMARY KEY,
+CREATE TABLE employees (
+    email    VARCHAR(50) PRIMARY KEY,
     password VARCHAR(20) NOT NULL,
     fullname VARCHAR(100)
-};
+);
