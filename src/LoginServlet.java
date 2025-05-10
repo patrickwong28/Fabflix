@@ -1,3 +1,4 @@
+import Models.Employee;
 import Models.User;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -24,7 +25,8 @@ public class LoginServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     private DataSource dataSource;
 
-    private final String PASSWORD_LOOKUP_QUERY = "SELECT c.id, c.email, c.password FROM customers c WHERE c.email = ? ";
+    private final String PASSWORD_LOOKUP_QUERY_CUSTOMER = "SELECT c.id, c.email, c.password FROM customers c WHERE c.email = ? ";
+    private final String PASSWORD_LOOKUP_QUERY_EMPLOYEE = "SELECT e.email, e.password, e.fullname FROM employees e WHERE e.email = ? ";
     private final String RECAPTCHA_ERROR_MESSAGE = "Please try again, it looks like we couldn't verify you as a human this time";
     private final String EMAIL_ERROR_MESSAGE = "Invalid email";
     private final String PASSWORD_ERROR_MESSAGE = "Invalid password";
@@ -44,20 +46,6 @@ public class LoginServlet extends HttpServlet {
 
         String gRecaptchaResponse = request.getParameter("g-recaptcha-response");
 
-        // Verify reCAPTCHA
-//        try {
-//            RecaptchaVerifyUtils.verify(gRecaptchaResponse);
-//        } catch (Exception e) {
-//            JsonObject jsonObject = new JsonObject();
-//            jsonObject.addProperty("errorMessage", RECAPTCHA_ERROR_MESSAGE);
-//
-//            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-//
-//            out.write(jsonObject.toString());
-//            out.close();
-//            return;
-//        }
-
         try {
             if (!verifyRecaptcha(gRecaptchaResponse, response, out)) return; // refactor
         } catch (Exception e) {
@@ -71,28 +59,39 @@ public class LoginServlet extends HttpServlet {
         request.getServletContext().log("Getting email: " + inputEmail);
         request.getServletContext().log("Getting password: " + inputPassword);
 
-        try (Connection conn = dataSource.getConnection()) {
-//            PreparedStatement statement = conn.prepareStatement(PASSWORD_LOOKUP_QUERY);
-//            statement.setString(1, inputEmail);
-//            ResultSet rs = statement.executeQuery();
+        String type = request.getParameter("type");
 
+        try (Connection conn = dataSource.getConnection()) {
             JsonObject jsonObject = new JsonObject();
             boolean isUserFound = false;
             boolean isPasswordMatch = false;
 
-            User user = getUserCredentials(inputEmail, conn);
-            if (user != null) {
-                isUserFound = true;
-                request.getServletContext().log("Getting real password: " + user.getPassword());
-                isPasswordMatch = authenticatePassword(inputPassword, user.getPassword());
+            if ("employee".equals(type)) {
+                Employee employee = getEmployeeCredentials(inputEmail, conn);
+                if (employee != null) {
+                    isUserFound = true;
+                    request.getServletContext().log("Getting real password: " + employee.getPassword());
+                    isPasswordMatch = authenticatePassword(inputPassword, employee.getPassword());
 
-                if (isPasswordMatch) {
-//                    HttpSession session = request.getSession(true);
-//                    session.setAttribute("userId", userId);
-//                    session.setAttribute("userEmail", userEmail);
-                    createUserSession(request, user.getId(), user.getEmail()); // refactor
-                    jsonObject.addProperty("credentials", "test");
-                    jsonObject.addProperty("message", LOGIN_SUCCESS_MESSAGE);
+                    if (isPasswordMatch) {
+                        createEmployeeSession(request, employee.getFullName(), employee.getEmail());
+                        jsonObject.addProperty("credentials", "test");
+                        jsonObject.addProperty("message", LOGIN_SUCCESS_MESSAGE);
+                    }
+                }
+            }
+            else { // type == "customer"
+                User user = getUserCredentials(inputEmail, conn);
+                if (user != null) {
+                    isUserFound = true;
+                    request.getServletContext().log("Getting real password: " + user.getPassword());
+                    isPasswordMatch = authenticatePassword(inputPassword, user.getPassword());
+
+                    if (isPasswordMatch) {
+                        createUserSession(request, user.getId(), user.getEmail()); // refactor
+                        jsonObject.addProperty("credentials", "test");
+                        jsonObject.addProperty("message", LOGIN_SUCCESS_MESSAGE);
+                    }
                 }
             }
 
@@ -135,7 +134,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     private User getUserCredentials(String email, Connection conn) throws Exception {
-        try (PreparedStatement statement = conn.prepareStatement(PASSWORD_LOOKUP_QUERY)) {
+        try (PreparedStatement statement = conn.prepareStatement(PASSWORD_LOOKUP_QUERY_CUSTOMER)) {
             statement.setString(1, email);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
@@ -151,10 +150,33 @@ public class LoginServlet extends HttpServlet {
         }
     }
 
+    private Employee getEmployeeCredentials(String email, Connection conn) throws Exception {
+        try (PreparedStatement statement = conn.prepareStatement(PASSWORD_LOOKUP_QUERY_EMPLOYEE)) {
+            statement.setString(1, email);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    String employeeFullName = resultSet.getString("fullname");
+                    String employeeEmail = resultSet.getString("email");
+                    String employeePassword = resultSet.getString("password");
+                    return new Employee(employeeFullName, employeeEmail, employeePassword);
+                }
+                else {
+                    return null;
+                }
+            }
+        }
+    }
+
     private void createUserSession(HttpServletRequest request, int userId, String userEmail) {
         HttpSession session = request.getSession(true);
         session.setAttribute("userId", userId);
         session.setAttribute("userEmail", userEmail);
+    }
+
+    private void createEmployeeSession(HttpServletRequest request, String employeeFullName, String employeeEmail) {
+        HttpSession session = request.getSession(true);
+        session.setAttribute("employeeFullName", employeeFullName);
+        session.setAttribute("employeeEmail", employeeEmail);
     }
 
     private void handleErrorResponse(HttpServletRequest request, HttpServletResponse response, Exception e,

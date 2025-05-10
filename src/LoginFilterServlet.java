@@ -30,6 +30,8 @@ public class LoginFilterServlet implements Filter {
         allowedPaths.add("/login.html");
         allowedPaths.add("/api/login");
         allowedPaths.add("/login.js");
+        allowedPaths.add("/_dashboard/login.html");
+        allowedPaths.add("/_dashboard/login.js");
     }
 
     @Override
@@ -41,6 +43,11 @@ public class LoginFilterServlet implements Filter {
         // path = /index.html
         String path = req.getRequestURI().substring(req.getContextPath().length());
 
+        if (allowedPaths.contains(path)) {
+            chain.doFilter(request, response);
+            return;
+        }
+
         if (path.equals("/")) {
             HttpSession session = req.getSession(false);
             if (session == null || session.getAttribute("userId") == null) {
@@ -49,8 +56,46 @@ public class LoginFilterServlet implements Filter {
             }
         }
 
-        if (allowedPaths.contains(path)) {
-            chain.doFilter(request, response);
+        if (path.equals("/api/single-star")) {
+            String method = req.getMethod();
+            HttpSession session = req.getSession(false);
+
+            if ("GET".equalsIgnoreCase(method)) {
+                if (session == null || session.getAttribute("userId") == null) {
+                    res.sendRedirect(req.getContextPath() + "/login.html");
+                    return;
+                }
+                chain.doFilter(request, response);
+                return;
+            }
+
+            if ("POST".equalsIgnoreCase(method)) {
+                if (session == null || session.getAttribute("employeeEmail") == null) {
+                    res.sendRedirect(req.getContextPath() + "/_dashboard/login.html");
+                    return;
+                }
+                chain.doFilter(request, response);
+                return;
+            }
+        }
+
+        if (path.startsWith("/_dashboard")) {
+            HttpSession session = req.getSession(false);
+            if (session == null || session.getAttribute("employeeEmail") == null) {
+                res.sendRedirect(req.getContextPath() + "/_dashboard/login.html");
+            } else {
+                chain.doFilter(request, response);
+            }
+            return;
+        }
+
+        if (path.startsWith("/api/database-metadata")) {
+            HttpSession session = req.getSession(false);
+            if (session == null || session.getAttribute("employeeEmail") == null) {
+                res.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied");
+            } else {
+                chain.doFilter(request, response);
+            }
             return;
         }
 
