@@ -24,9 +24,9 @@ import java.util.List;
 public class MovieListServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     public static final String MOVIE_QUERY =
-            "SELECT M.id, M.title, M.year, M.director, R.rating " +
+            "SELECT M.id, M.title, M.year, M.director, IFNULL(R.rating, 'N/A') as rating " +
                     "FROM movies AS M " +
-                    "JOIN ratings AS R ON M.id = R.movieId " +
+                    "LEFT JOIN ratings AS R ON M.id = R.movieId " +
                     "ORDER BY R.rating DESC " +
                     "LIMIT 20";
 

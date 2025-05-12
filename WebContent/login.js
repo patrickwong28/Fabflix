@@ -35,6 +35,7 @@ jQuery(document).ready(function () {
                 email: email,
                 password: password,
                 "g-recaptcha-response": recaptchaResponse,
+                type: "customer",
             },
             success: (res) => handleResult(res),
             error: (res) => handleError(res)
