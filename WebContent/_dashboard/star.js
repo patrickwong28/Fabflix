@@ -1,5 +1,5 @@
 function handleSuccess(resultData) {
-    $("#add-success").text("Star [" + resultData["starName"] + "] added successfully!");
+    $("#add-success").text("Star id [" + resultData["starId"] + "] added successfully!");
     $("#add-failure").text("");
     $("#add-star-form")[0].reset();
 }
@@ -15,11 +15,6 @@ $(document).ready(function () {
 
         const starName = $("#star-name").val().trim();
         const birthYear = $("#birth-year").val().trim();
-
-        if (!starName) {
-            $("#add-failure").text("Star name is required.");
-            return;
-        }
 
         $.ajax({
             type: "POST",

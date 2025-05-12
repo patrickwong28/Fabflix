@@ -52,15 +52,17 @@ public class SearchServlet extends HttpServlet {
     }
 
     private String[] searchQueryBuilder(HttpServletRequest request) {
+        // subquery in order to avoid errors with null values for rating (because adding a movie doesn't require
+        // adding a rating)
         String searchQuery =
-                "SELECT DISTINCT M.id, M.title, M.year, M.director, R.rating " +
-                "FROM movies AS M " +
-                "JOIN ratings AS R ON M.id = R.movieId ";
+                "SELECT id, title, year, director, rating " +
+                        "FROM (SELECT DISTINCT M.id, M.title, M.year, M.director, IFNULL(R.rating, 'N/A') as rating " +
+                        "FROM movies AS M " +
+                        "LEFT JOIN ratings AS R ON M.id = R.movieId ";
 
         String countQuery =
                 "SELECT COUNT(DISTINCT M.id) " +
-                "FROM movies AS M " +
-                "JOIN ratings AS R ON M.id = R.movieId ";
+                "FROM movies AS M ";
 
         String genre = request.getParameter("genre");
         String letter = request.getParameter("letter");
@@ -102,34 +104,36 @@ public class SearchServlet extends HttpServlet {
                 countQuery += "AND M.year = ?";
             }
         }
+        searchQuery += ") AS MovieResults ";
 
         String sort = request.getParameter("sort");
 
-        // Note: sorting
         if (sort != null) {
-            if (sort.equals("ratingAscTitleAsc")) {
-                searchQuery += "ORDER BY R.rating ASC, M.title ASC ";
-            }
-            else if (sort.equals("ratingDescTitleDesc")) {
-                searchQuery += "ORDER BY R.rating DESC, M.title DESC ";
-            }
-            else if (sort.equals("RatingAscTitleDesc")) {
-                searchQuery += "ORDER BY R.rating ASC, M.title DESC ";
-            }
-            else if (sort.equals("RatingDescTitleAsc")) {
-                searchQuery += "ORDER BY R.rating DESC, M.title ASC ";
-            }
-            else if (sort.equals("titleAscRatingAsc")) {
-                searchQuery += "ORDER BY M.title ASC, R.rating ASC ";
-            }
-            else if (sort.equals("titleDescRatingDesc")) {
-                searchQuery += "ORDER BY M.title DESC, R.rating DESC ";
-            }
-            else if (sort.equals("titleAscRatingDesc")) {
-                searchQuery += "ORDER BY M.title ASC, R.rating DESC ";
-            }
-            else if (sort.equals("titleDescRatingAsc")) {
-                searchQuery += "ORDER BY M.title DESC, R.rating ASC ";
+            switch (sort) {
+                case "ratingAscTitleAsc":
+                    searchQuery += "ORDER BY rating ASC, title ASC ";
+                    break;
+                case "ratingDescTitleDesc":
+                    searchQuery += "ORDER BY rating DESC, title DESC ";
+                    break;
+                case "RatingAscTitleDesc":
+                    searchQuery += "ORDER BY rating ASC, title DESC ";
+                    break;
+                case "RatingDescTitleAsc":
+                    searchQuery += "ORDER BY rating DESC, title ASC ";
+                    break;
+                case "titleAscRatingAsc":
+                    searchQuery += "ORDER BY title ASC, rating ASC ";
+                    break;
+                case "titleDescRatingDesc":
+                    searchQuery += "ORDER BY title DESC, rating DESC ";
+                    break;
+                case "titleAscRatingDesc":
+                    searchQuery += "ORDER BY title ASC, rating DESC ";
+                    break;
+                case "titleDescRatingAsc":
+                    searchQuery += "ORDER BY title DESC, rating ASC ";
+                    break;
             }
         }
 

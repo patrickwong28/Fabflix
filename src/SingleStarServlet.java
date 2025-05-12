@@ -26,7 +26,7 @@ public class SingleStarServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
 
     private static final String INSERT_STAR_QUERY = "INSERT INTO stars (id, name, birthYear) VALUES (?, ?, ?)";
-    private static final String MAX_STAR_ID_QUERY = "SELECT MAX(star_id) FROM stars";
+    private static final String MAX_STAR_ID_QUERY = "SELECT MAX(id) FROM stars";
 
     // Create a dataSource which registered in web.xml
     private DataSource dataSource;

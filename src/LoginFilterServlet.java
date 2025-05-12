@@ -56,7 +56,7 @@ public class LoginFilterServlet implements Filter {
             }
         }
 
-        if (path.equals("/api/single-star")) {
+        if (path.equals("/api/single-star") || path.equals("/api/single-movie")) {
             String method = req.getMethod();
             HttpSession session = req.getSession(false);
 
