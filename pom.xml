@@ -49,9 +49,26 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.1.0</version>
-                <configuration>
-                    <mainClass>Services.UpdateSecurePassword</mainClass>
-                </configuration>
+                <executions>
+                    <execution>
+                        <id>encrypt-passwords</id>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>Services.UpdateSecurePassword</mainClass>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>insert-database</id>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>Services.InsertDatabase</mainClass>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
