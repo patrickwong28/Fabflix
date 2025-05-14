@@ -80,5 +80,7 @@ public class UpdateSecurePassword {
         } catch (Exception e) {
             System.out.println("Error: something went wrong with connecting to the database");
         }
+
+        com.mysql.cj.jdbc.AbandonedConnectionCleanupThread.checkedShutdown();
     }
 }

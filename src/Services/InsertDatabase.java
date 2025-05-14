@@ -297,7 +297,6 @@ public class InsertDatabase {
             if (count > 0) {
                 int[] results = insertStatement.executeBatch();
                 connection.commit();
-                System.out.println("Inserted final batch of " + count + " genres in movies. Results: " + Arrays.toString(results));
                 insertStatement.clearBatch();
             }
         } catch (SQLException e) {
@@ -352,7 +351,6 @@ public class InsertDatabase {
             inserter.getExistingMovies(connection);
             inserter.getExistingStarIds(connection);
             inserter.getExistingGenres(connection);
-            System.out.println("Parsed genres: " + parsedGenres);
 
             inserter.insertGenres(connection);
             inserter.insertStars(connection);
