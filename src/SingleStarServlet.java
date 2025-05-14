@@ -3,22 +3,30 @@ import com.google.gson.JsonObject;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
+
+import com.google.gson.JsonParser;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Random;
 
 // Declaring a WebServlet called SingleStarServlet, which maps to url "/api/single-star"
 @WebServlet(name = "SingleStarServlet", urlPatterns = "/api/single-star")
 public class SingleStarServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
+
+    private static final String INSERT_STAR_QUERY = "INSERT INTO stars (id, name, birthYear) VALUES (?, ?, ?)";
+    private static final String MAX_STAR_ID_QUERY = "SELECT MAX(id) FROM stars";
 
     // Create a dataSource which registered in web.xml
     private DataSource dataSource;
@@ -122,6 +130,76 @@ public class SingleStarServlet extends HttpServlet {
 
         // Always remember to close db connection after usage. Here it's done by try-with-resources
 
+    }
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        response.setContentType("application/json");
+        try (Connection connection = dataSource.getConnection()) {
+            BufferedReader reader = request.getReader();
+            JsonObject jsonRequest = JsonParser.parseReader(reader).getAsJsonObject();
+
+            String name = jsonRequest.get("starName").getAsString();
+            int birthYear = jsonRequest.has("birthYear") ? jsonRequest.get("birthYear").getAsInt() : 0;
+            String id = generateStarId(connection);
+
+            PreparedStatement preparedStatement = connection.prepareStatement(INSERT_STAR_QUERY);
+            preparedStatement.setString(1, id);
+            preparedStatement.setString(2, name);
+
+            if (birthYear != 0) {
+                preparedStatement.setInt(3, birthYear);
+            }
+            else {
+                preparedStatement.setNull(3, java.sql.Types.INTEGER);
+            }
+
+            System.out.println(name);
+            System.out.println(birthYear);
+            System.out.println(id);
+
+            preparedStatement.executeUpdate();
+
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("starId", id);
+            jsonObject.addProperty("starName", name);
+
+            response.getWriter().write(jsonObject.toString());
+            response.setStatus(HttpServletResponse.SC_OK);
+
+        } catch (Exception e) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("errorMessage", e.getMessage());
+            response.getWriter().write(jsonObject.toString());
+
+            request.getServletContext().log("Error", e);
+            response.setStatus(500);
+        } finally {
+            response.getWriter().close();
+        }
+    }
+
+    public String generateStarId(Connection connection) throws SQLException {
+        String newId = null;
+
+        PreparedStatement statement = connection.prepareStatement(MAX_STAR_ID_QUERY);
+        ResultSet resultSet = statement.executeQuery();
+
+        if (resultSet.next()) {
+            String maxId = resultSet.getString(1);
+
+            if (maxId == null) {
+                newId = "nm0000001";
+            } else {
+                String number = maxId.substring(2);
+                int nextNumber = Integer.parseInt(number) + 1;
+                newId = String.format("nm%07d", nextNumber);
+            }
+        }
+
+        resultSet.close();
+        statement.close();
+
+        return newId;
     }
 
 }
