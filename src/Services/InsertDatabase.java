@@ -257,7 +257,7 @@ public class InsertDatabase {
                     existingGenres.add(genre);
                     statement.setString(1, genre);
                     statement.executeUpdate();
-                    genreToIdMap.put(genre, genreIdCounter.incrementAndGet());
+                    genreToIdMap.put(genre, genreIdCounter.getAndIncrement());
                     insertedGenreCount++;
                 }
             }
