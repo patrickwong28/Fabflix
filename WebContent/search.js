@@ -141,4 +141,90 @@ $(document).ready(function() {
 
 
     searchForm.submit(submitSearchForm);
+    setupAutoComplete();
 });
+
+function setupAutoComplete() {
+    jQuery('#title').autocomplete({
+        lookup: function(query, doneCallback) {
+            handleLookup(query, doneCallback);
+        },
+        onSelect: handleSelectSuggestion,
+        formatResult: handleFormatResult,
+        minChars: 3,
+        deferRequestBy: 300
+    });
+
+    setTimeout(() => {
+       const suggestionsContainer = jQuery(".autocomplete-suggestions");
+       if (suggestionsContainer.length > 0) {
+           suggestionsContainer.addClass("list-group");
+       }
+    }, 100);
+}
+
+function handleLookup(query, doneCallback) {
+    console.log("Autocomplete search initiated for query:", query);
+    const cacheKey = "autocomplete-cache-" + query.toLowerCase();
+    const cacheSuggestions = localStorage.getItem(cacheKey);
+
+    if (cacheSuggestions) {
+        const suggestions = JSON.parse(cacheSuggestions);
+        console.log("Using suggestion list (from cache):", suggestions);
+        console.log();
+        doneCallback({suggestions: suggestions});
+        return;
+    }
+
+    const title = jQuery("#title").val();
+    const year = jQuery("#year").val();
+    const director = jQuery("#director").val();
+    const star = jQuery("#star").val();
+    const sortValue = jQuery("#sort_dropdown").val() || "RatingDescTitleAsc";
+    const moviesPerPageParam = jQuery("#page_dropdown").val() || "10";
+
+    let searchUrl = "api/search?title=" + title +
+        "&year=" + year +
+        "&director=" + director +
+        "&star=" + star +
+        "&movieCount=" + moviesPerPageParam +
+        "&sort=" + sortValue +
+        "&page=1";
+
+    jQuery.ajax({
+        url: searchUrl,
+        method: "GET",
+        dataType: "json",
+        success: (resultData) => handleLookupAjaxSuccess(resultData, doneCallback, cacheKey),
+    })
+}
+
+function handleLookupAjaxSuccess(resultData, doneCallback, cacheKey) {
+    const movies = resultData.movies;
+    const suggestions = movies.slice(0, 10).map(movie => ({
+        value: `${movie.movieTitle} (${movie.movieYear})`,
+        data: {
+            id: movie.movieId,
+            title: movie.movieTitle,
+            year: movie.movieYear
+        }
+    }));
+
+    localStorage.setItem(cacheKey, JSON.stringify(suggestions));
+    console.log("Using suggestions list (from server):", suggestions);
+    console.log();
+    doneCallback({suggestions});
+}
+
+function handleSelectSuggestion(suggestion) {
+    const movieId = suggestion.data.id;
+    window.location.href = "single-movie.html?id=" + movieId;
+}
+
+function handleFormatResult(suggestion, currentValue) {
+    const {id, title, year} = suggestion.data;
+
+    return `
+        <div class="list-group-item" data-movie-id="${id}">${title} (${year})</div>
+    `;
+}

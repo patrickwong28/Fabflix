@@ -1,0 +1,35 @@
+.autocomplete-suggestions.list-group {
+    border: 1px solid rgba(0,0,0,.125);
+    border-radius: .25rem;
+    margin-top: -1px;
+    z-index: 1000;
+    position: absolute;
+    width: calc(100% - 4px);
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.autocomplete-suggestion.autocomplete-selected > .list-group-item {
+    background-color: #007bff;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    border-color: #007bff;
+    margin: 0;
+}
+
+.autocomplete-suggestions .list-group-item {
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    border-top: 0;
+}
+.autocomplete-suggestions .list-group-item:first-child {
+    border-top: 1px solid rgba(0,0,0,.125);
+    border-top-left-radius: .25rem;
+    border-top-right-radius: .25rem;
+}
+.autocomplete-suggestions .list-group-item:last-child {
+    border-bottom-left-radius: .25rem;
+    border-bottom-right-radius: .25rem;
+}
