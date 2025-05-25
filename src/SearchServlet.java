@@ -88,15 +88,19 @@ public class SearchServlet extends HttpServlet {
         else {
             searchQuery += "JOIN stars_in_movies AS SIM ON M.id = SIM.movieId ";
             searchQuery += "JOIN stars AS S ON S.id = SIM.starId ";
-            searchQuery += "WHERE M.title LIKE CONCAT('%', ?, '%') ";
+            searchQuery += "WHERE MATCH(M.title) AGAINST (? IN BOOLEAN MODE) ";
+//            searchQuery += "WHERE M.title LIKE CONCAT('%', ?, '%') ";
             searchQuery += "AND M.director LIKE CONCAT('%', ?, '%') ";
             searchQuery += "AND S.name LIKE CONCAT('%', ?, '%') ";
+//            searchQuery += "AND MATCH(M.title) AGAINST (? IN BOOLEAN MODE) ";
 
             countQuery += "JOIN stars_in_movies AS SIM ON M.id = SIM.movieId ";
             countQuery += "JOIN stars AS S ON S.id = SIM.starId ";
-            countQuery += "WHERE M.title LIKE CONCAT('%', ?, '%') ";
+            countQuery += "WHERE MATCH(M.title) AGAINST (? IN BOOLEAN MODE) ";
+//            countQuery += "WHERE M.title LIKE CONCAT('%', ?, '%') ";
             countQuery += "AND M.director LIKE CONCAT('%', ?, '%') ";
             countQuery += "AND S.name LIKE CONCAT('%', ?, '%') ";
+//            countQuery += "AND MATCH(M.title) AGAINST (? IN BOOLEAN MODE) ";
 
             String year = request.getParameter("year");
             if (!year.isEmpty()) {
@@ -150,6 +154,18 @@ public class SearchServlet extends HttpServlet {
         String director = request.getParameter("director");
         String star = request.getParameter("star");
 
+        String[] titleTokens = title.split("\\s+");
+        StringBuilder fullTextSearchBuilder = new StringBuilder();
+
+        // AGAINST (? in BOOLEAN SEARCH)
+        // Title column has to contain these tokens as prefix for some words
+        for (String token : titleTokens) {
+            fullTextSearchBuilder.append("+").append(token).append("* ");
+        }
+
+        String titleFullTextSearch = fullTextSearchBuilder.toString().trim();
+//        System.out.println("Title tokens: " + titleFullTextSearch);
+
         int moviesPerPage = Integer.parseInt(request.getParameter("movieCount"));
         int currentPage = Integer.parseInt(request.getParameter("page"));
         int offset = (currentPage - 1) * moviesPerPage;
@@ -166,9 +182,11 @@ public class SearchServlet extends HttpServlet {
             }
         }
         else {
-            statement.setString(index++, title);
+            statement.setString(index++, titleFullTextSearch);
+//            statement.setString(index++, title);
             statement.setString(index++, director);
             statement.setString(index++, star);
+//            System.out.println("Search Query: " + query);
             if (!year.isEmpty()) {
                 statement.setString(index++, year);
             }
