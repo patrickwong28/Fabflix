@@ -23,7 +23,7 @@ import java.sql.ResultSet;
 @WebServlet(name = "LoginServlet", urlPatterns = "/api/login")
 public class LoginServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
-    private DataSource dataSource;
+    private DataSource dataSourceWrite;
 
     private final String PASSWORD_LOOKUP_QUERY_CUSTOMER = "SELECT c.id, c.email, c.password FROM customers c WHERE c.email = ? ";
     private final String PASSWORD_LOOKUP_QUERY_EMPLOYEE = "SELECT e.email, e.password, e.fullname FROM employees e WHERE e.email = ? ";
@@ -34,7 +34,7 @@ public class LoginServlet extends HttpServlet {
 
     public void init(ServletConfig config) {
         try {
-            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
+            dataSourceWrite = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb-write");
         } catch (NamingException e) {
             e.printStackTrace();
         }
@@ -61,7 +61,7 @@ public class LoginServlet extends HttpServlet {
 
         String type = request.getParameter("type");
 
-        try (Connection conn = dataSource.getConnection()) {
+        try (Connection conn = dataSourceWrite.getConnection()) {
             JsonObject jsonObject = new JsonObject();
             boolean isUserFound = false;
             boolean isPasswordMatch = false;
