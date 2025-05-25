@@ -37,11 +37,11 @@ public class PlaceOrderServlet extends HttpServlet {
     private static final String LAST_SALE_ID_QUERY =
             "SELECT id FROM sales ORDER BY id DESC LIMIT 1";
 
-    private DataSource dataSource;
+    private DataSource dataSourceWrite;
 
     public void init(ServletConfig config) {
         try {
-            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
+            dataSourceWrite = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb-write");
         } catch (NamingException e) {
             e.printStackTrace();
         }
@@ -49,7 +49,7 @@ public class PlaceOrderServlet extends HttpServlet {
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setContentType("application/json");
-        try (Connection connection = dataSource.getConnection()) {
+        try (Connection connection = dataSourceWrite.getConnection()) {
 
             String inputLastName = request.getParameter("lastName");
             String inputFirstName = request.getParameter("firstName");

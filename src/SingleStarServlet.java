@@ -29,11 +29,13 @@ public class SingleStarServlet extends HttpServlet {
     private static final String MAX_STAR_ID_QUERY = "SELECT MAX(id) FROM stars";
 
     // Create a dataSource which registered in web.xml
-    private DataSource dataSource;
+    private DataSource dataSourceRead;
+    private DataSource dataSourceWrite;
 
     public void init(ServletConfig config) {
         try {
-            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
+            dataSourceRead = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb-read");
+            dataSourceWrite = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb-write");
         } catch (NamingException e) {
             e.printStackTrace();
         }
@@ -57,7 +59,7 @@ public class SingleStarServlet extends HttpServlet {
         PrintWriter out = response.getWriter();
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
-        try (Connection conn = dataSource.getConnection()) {
+        try (Connection conn = dataSourceRead.getConnection()) {
             // Get a connection from dataSource
 
             // Construct a query with parameter represented by "?"
@@ -134,7 +136,7 @@ public class SingleStarServlet extends HttpServlet {
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setContentType("application/json");
-        try (Connection connection = dataSource.getConnection()) {
+        try (Connection connection = dataSourceWrite.getConnection()) {
             BufferedReader reader = request.getReader();
             JsonObject jsonRequest = JsonParser.parseReader(reader).getAsJsonObject();
 
