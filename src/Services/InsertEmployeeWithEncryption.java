@@ -22,15 +22,15 @@ public class InsertEmployeeWithEncryption {
     }
 
     private void insertEmployeeWithEncryptedPassword(Connection connection) throws SQLException {
-        PasswordEncryptor passwordEncryptor = new StrongPasswordEncryptor();
+//        PasswordEncryptor passwordEncryptor = new StrongPasswordEncryptor();
         String email = "classta@email.edu";
         String fullName = "TA CS122B";
         String password = "classta";
-        String encryptedPassword = passwordEncryptor.encryptPassword(password);
+//        String encryptedPassword = passwordEncryptor.encryptPassword(password);
 
         try (PreparedStatement statement = connection.prepareStatement(INSERT_EMPLOYEE_QUERY)) {
             statement.setString(1, email);
-            statement.setString(2, encryptedPassword);
+            statement.setString(2, password);
             statement.setString(3, fullName);
             statement.executeUpdate();
         }

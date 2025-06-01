@@ -25,7 +25,7 @@ jQuery(document).ready(function () {
 
         const email = jQuery("#email_input").val();
         const password = jQuery("#password_input").val();
-        const recaptchaResponse = grecaptcha.getResponse();
+        // const recaptchaResponse = grecaptcha.getResponse();
 
         jQuery.ajax({
             dataType: "json",
@@ -34,7 +34,6 @@ jQuery(document).ready(function () {
             data: {
                 email: email,
                 password: password,
-                "g-recaptcha-response": recaptchaResponse,
                 type: "customer",
             },
             success: (res) => handleResult(res),

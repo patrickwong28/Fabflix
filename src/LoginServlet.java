@@ -44,15 +44,15 @@ public class LoginServlet extends HttpServlet {
         response.setContentType("application/json");
         PrintWriter out = response.getWriter();
 
-        String gRecaptchaResponse = request.getParameter("g-recaptcha-response");
-
-        try {
-            if (!verifyRecaptcha(gRecaptchaResponse, response, out)) return; // refactor
-        } catch (Exception e) {
-            handleErrorResponse(request, response, e, HttpServletResponse.SC_FORBIDDEN, out);
-            out.close();
-            return;
-        }
+//        String gRecaptchaResponse = request.getParameter("g-recaptcha-response");
+//
+//        try {
+//            if (!verifyRecaptcha(gRecaptchaResponse, response, out)) return; // refactor
+//        } catch (Exception e) {
+//            handleErrorResponse(request, response, e, HttpServletResponse.SC_FORBIDDEN, out);
+//            out.close();
+//            return;
+//        }
 
         String inputEmail = request.getParameter("email");
         String inputPassword = request.getParameter("password");
@@ -188,7 +188,8 @@ public class LoginServlet extends HttpServlet {
         response.setStatus(statusCode);
     }
 
-    private boolean authenticatePassword(String inputPassword, String encryptedPassword) {
-        return new StrongPasswordEncryptor().checkPassword(inputPassword, encryptedPassword);
+    private boolean authenticatePassword(String inputPassword, String userPassword) {
+//        return new StrongPasswordEncryptor().checkPassword(inputPassword, encryptedPassword);
+        return inputPassword != null && inputPassword.equals(userPassword);
     }
 }
