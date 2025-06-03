@@ -1,4 +1,4 @@
-package Models;
+package common.Models;
 
 import com.google.gson.JsonObject;
 

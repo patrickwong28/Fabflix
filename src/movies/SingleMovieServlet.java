@@ -1,4 +1,6 @@
-import Models.Movie;
+package movies;
+
+import common.Models.Movie;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -20,10 +22,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.List;
-import java.util.stream.Collectors;
 
-// Declaring a WebServlet called SingleMovieServlet, which maps to url "/api/single-movie"
-@WebServlet(name = "SingleMovieServlet", urlPatterns = "/api/single-movie")
+// Declaring a WebServlet called movies.SingleMovieServlet, which maps to url "/api/single-movie"
+@WebServlet(name = "movies.SingleMovieServlet", urlPatterns = "/api/single-movie")
 public class SingleMovieServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
 

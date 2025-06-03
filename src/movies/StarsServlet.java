@@ -1,3 +1,5 @@
+package movies;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -16,8 +18,8 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 
 
-// Declaring a WebServlet called StarsServlet, which maps to url "/api/stars"
-@WebServlet(name = "StarsServlet", urlPatterns = "/api/stars")
+// Declaring a WebServlet called movies.StarsServlet, which maps to url "/api/stars"
+@WebServlet(name = "movies.StarsServlet", urlPatterns = "/api/stars")
 public class StarsServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 

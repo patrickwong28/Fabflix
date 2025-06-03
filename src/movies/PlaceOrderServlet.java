@@ -1,8 +1,9 @@
-import Models.Item;
-import Models.Movie;
-import Models.Star;
+package movies;
+
+import common.Models.Item;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -14,13 +15,10 @@ import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import javax.sql.DataSource;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.sql.*;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 
-@WebServlet(name = "PlaceOrderServlet", urlPatterns = "/api/order")
+@WebServlet(name = "movies.PlaceOrderServlet", urlPatterns = "/api/order")
 public class PlaceOrderServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     private static final String CREDIT_CARD_VERIFICATION_QUERY =
@@ -83,8 +81,10 @@ public class PlaceOrderServlet extends HttpServlet {
                 return;
             }
 
+            Claims claims = (Claims) request.getAttribute("claims");
+            int userId = Integer.parseInt(claims.get("userId", String.class));
+
             HttpSession session = request.getSession(true);
-            int userId = (int) session.getAttribute("userId");
             java.sql.Date today = new java.sql.Date(System.currentTimeMillis());
             HashMap<String, Item> cartItems = (HashMap<String, Item>) session.getAttribute("shoppingCart");
             JsonArray jsonArray = new JsonArray();

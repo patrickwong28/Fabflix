@@ -1,4 +1,4 @@
-package Models;
+package common.Models;
 
 public class Item {
     private String movieId;

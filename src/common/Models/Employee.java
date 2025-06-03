@@ -1,18 +1,18 @@
-package Models;
+package common.Models;
 
-public class User {
-    private int id;
+public class Employee {
+    private String fullName;
     private String email;
     private String password;
 
-    public User(int id, String email, String password) {
-        this.id = id;
+    public Employee(String fullName, String email, String password) {
+        this.fullName = fullName;
         this.email = email;
         this.password = password;
     }
 
-    public int getId() {
-        return this.id;
+    public String getFullName() {
+        return this.fullName;
     }
 
     public String getEmail() {

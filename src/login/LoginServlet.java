@@ -1,6 +1,8 @@
-import Models.Employee;
-import Models.User;
-import com.google.gson.JsonArray;
+package login;
+
+import common.JwtUtil;
+import common.Models.Employee;
+import common.Models.User;
 import com.google.gson.JsonObject;
 
 import javax.naming.InitialContext;
@@ -11,7 +13,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import org.jasypt.util.password.StrongPasswordEncryptor;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -19,8 +20,10 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.HashMap;
+import java.util.Map;
 
-@WebServlet(name = "LoginServlet", urlPatterns = "/api/login")
+@WebServlet(name = "login.LoginServlet", urlPatterns = "/api/login")
 public class LoginServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
     private DataSource dataSourceWrite;
@@ -74,7 +77,7 @@ public class LoginServlet extends HttpServlet {
                     isPasswordMatch = authenticatePassword(inputPassword, employee.getPassword());
 
                     if (isPasswordMatch) {
-                        createEmployeeSession(request, employee.getFullName(), employee.getEmail());
+                        createEmployeeSession(request, response, employee.getFullName(), employee.getEmail());
                         jsonObject.addProperty("credentials", "test");
                         jsonObject.addProperty("message", LOGIN_SUCCESS_MESSAGE);
                     }
@@ -88,7 +91,7 @@ public class LoginServlet extends HttpServlet {
                     isPasswordMatch = authenticatePassword(inputPassword, user.getPassword());
 
                     if (isPasswordMatch) {
-                        createUserSession(request, user.getId(), user.getEmail()); // refactor
+                        createUserSession(request, response, user.getId(), user.getEmail()); // refactor
                         jsonObject.addProperty("credentials", "test");
                         jsonObject.addProperty("message", LOGIN_SUCCESS_MESSAGE);
                     }
@@ -119,19 +122,19 @@ public class LoginServlet extends HttpServlet {
         }
     }
 
-    private boolean verifyRecaptcha(String gRecaptchaResponse, HttpServletResponse response, PrintWriter out) throws IOException {
-        try {
-            RecaptchaVerifyUtils.verify(gRecaptchaResponse);
-            return true;
-        } catch (Exception e) {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("errorMessage", RECAPTCHA_ERROR_MESSAGE);
-            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            out.write(jsonObject.toString());
-            out.close();
-            return false;
-        }
-    }
+//    private boolean verifyRecaptcha(String gRecaptchaResponse, HttpServletResponse response, PrintWriter out) throws IOException {
+//        try {
+//            RecaptchaVerifyUtils.verify(gRecaptchaResponse);
+//            return true;
+//        } catch (Exception e) {
+//            JsonObject jsonObject = new JsonObject();
+//            jsonObject.addProperty("errorMessage", RECAPTCHA_ERROR_MESSAGE);
+//            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+//            out.write(jsonObject.toString());
+//            out.close();
+//            return false;
+//        }
+//    }
 
     private User getUserCredentials(String email, Connection conn) throws Exception {
         try (PreparedStatement statement = conn.prepareStatement(PASSWORD_LOOKUP_QUERY_CUSTOMER)) {
@@ -167,16 +170,22 @@ public class LoginServlet extends HttpServlet {
         }
     }
 
-    private void createUserSession(HttpServletRequest request, int userId, String userEmail) {
-        HttpSession session = request.getSession(true);
-        session.setAttribute("userId", userId);
-        session.setAttribute("userEmail", userEmail);
+    private void createUserSession(HttpServletRequest request, HttpServletResponse response, int userId, String userEmail) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("userId", userId);
+        claims.put("userEmail", userEmail);
+
+        String token = JwtUtil.generateToken(userEmail, claims);
+        JwtUtil.updateJwtCookie(request, response, token);
     }
 
-    private void createEmployeeSession(HttpServletRequest request, String employeeFullName, String employeeEmail) {
-        HttpSession session = request.getSession(true);
-        session.setAttribute("employeeFullName", employeeFullName);
-        session.setAttribute("employeeEmail", employeeEmail);
+    private void createEmployeeSession(HttpServletRequest request, HttpServletResponse response, String employeeFullName, String employeeEmail) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("employeeFullName", employeeFullName);
+        claims.put("employeeEmail", employeeEmail);
+
+        String token = JwtUtil.generateToken(employeeEmail, claims);
+        JwtUtil.updateJwtCookie(request, response, token);
     }
 
     private void handleErrorResponse(HttpServletRequest request, HttpServletResponse response, Exception e,

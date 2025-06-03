@@ -11,13 +11,13 @@
     - WebContent/META-INF/context.xml
     - WebContent/WEB-INF/web.xml
     - Every servlet in "src/" directory that uses a db connection and prepared statements
-      - src/SearchServlet
-      - src/SingleMovieServlet
-      - src/SingleStarServlet
-      - src/PlaceOrderServlet
-      - src/MovieListServlet
-      - src/LoginServlet
-      - src/getAllGenresServlet
+      - src/movies.SearchServlet
+      - src/movies.SingleMovieServlet
+      - src/movies.SingleStarServlet
+      - src/movies.PlaceOrderServlet
+      - src/movies.MovieListServlet
+      - src/login.LoginServlet
+      - src/movies.getAllGenresServlet
 
   - #### Explain how Connection Pooling is utilized in the Fabflix code.
     - Instead of creating a new db connection every time we require the database, we create a pool or a collection of 
@@ -36,13 +36,13 @@
     - WebContent/WEB-INF/web.xml
     - Also modified 000-default.conf but not in repo
     - Every servlet in "src/" directory that uses a db connection which is initialized in the "init" function
-      - src/SearchServlet
-      - src/SingleMovieServlet
-      - src/SingleStarServlet
-      - src/PlaceOrderServlet
-      - src/MovieListServlet
-      - src/LoginServlet
-      - src/getAllGenresServlet
+      - src/movies.SearchServlet
+      - src/movies.SingleMovieServlet
+      - src/movies.SingleStarServlet
+      - src/movies.PlaceOrderServlet
+      - src/movies.MovieListServlet
+      - src/login.LoginServlet
+      - src/movies.getAllGenresServlet
   - #### How read/write requests were routed to Master/Slave SQL?
     - We created two separate db connections in web.xml and context.xml, one called "jdbc/moviedb-read" and one called "jdbc/moviedb-write".
       In terms of the URLS, we modified them based on whether it was on the slave instance or the master instance:
@@ -59,7 +59,7 @@
 
 ## Justin Jue:
 ### Project 1
-- Create MovieListServlet and Movie list page (now the index.html page)
+- Create movies.MovieListServlet and Movie list page (now the index.html page)
 - Set up and deploy AWS EC2 Instance
 ### Project 2
 - Implement all of Task #2 (Imeplement main page (with  Search and Browse))
@@ -81,8 +81,8 @@
 - Implement Task #4 Scaling Fabflix with a cluster of MySQL/Tomcat and a load balancer
 ## Patrick Wong:
 ### Project 1
-- Create SingleMovieServlet Page
-- Create SingleStarServlet Page
+- Create movies.SingleMovieServlet Page
+- Create movies.SingleStarServlet Page
 - Add navbar hyperlink to go back to homepage
 ### Project 2
 - Implement all of Task #1 (Implement the Login Page)

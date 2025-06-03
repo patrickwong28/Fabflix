@@ -1,10 +1,6 @@
-package Services;
-
-import org.jasypt.util.password.PasswordEncryptor;
-import org.jasypt.util.password.StrongPasswordEncryptor;
+package common.Services;
 
 import java.sql.*;
-import java.util.ArrayList;
 
 public class InsertEmployeeWithEncryption {
 
