@@ -1,7 +1,8 @@
+package movies;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import jakarta.servlet.ServletConfig;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,7 +18,7 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
 
-@WebServlet(name = "getAllGenresServlet", urlPatterns = "/api/genres")
+@WebServlet(name = "movies.getAllGenresServlet", urlPatterns = "/api/genres")
 public class getAllGenresServlet extends HttpServlet {
 
     private static final long serialVersionUID = 2L;

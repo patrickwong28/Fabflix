@@ -1,4 +1,6 @@
-import Models.Item;
+package movies;
+
+import common.Models.Item;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import jakarta.servlet.annotation.WebServlet;
@@ -10,7 +12,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.HashMap;
 
-@WebServlet(name = "CartServlet", urlPatterns = "/api/cart")
+@WebServlet(name = "movies.CartServlet", urlPatterns = "/api/cart")
 public class CartServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
 

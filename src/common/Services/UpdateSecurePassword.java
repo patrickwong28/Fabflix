@@ -1,15 +1,9 @@
-package Services;
+package common.Services;
 import java.sql.*;
 import java.util.ArrayList;
 
-import com.google.gson.JsonObject;
-import jakarta.servlet.ServletConfig;
 import org.jasypt.util.password.PasswordEncryptor;
 import org.jasypt.util.password.StrongPasswordEncryptor;
-
-import javax.naming.InitialContext;
-import javax.naming.NamingException;
-import javax.sql.DataSource;
 
 public class UpdateSecurePassword {
     private static final long serialVersionUID = 2L;

@@ -1,5 +1,6 @@
-import Models.Movie;
-import Models.Star;
+package movies;
+
+import common.Models.Movie;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import jakarta.servlet.ServletConfig;
@@ -16,10 +17,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
-@WebServlet(name = "SearchServlet", urlPatterns = "/api/search")
+@WebServlet(name = "movies.SearchServlet", urlPatterns = "/api/search")
 public class SearchServlet extends HttpServlet {
     private static final long serialVersionUID = 2L;
 

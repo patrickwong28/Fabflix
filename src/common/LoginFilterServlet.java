@@ -1,23 +1,13 @@
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+package common;
 
-import javax.naming.InitialContext;
-import javax.naming.NamingException;
-
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.*;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.annotation.WebFilter;
 
-import javax.sql.DataSource;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -48,9 +38,12 @@ public class LoginFilterServlet implements Filter {
             return;
         }
 
+        String token = JwtUtil.getCookieValue(req, "jwtToken");
+        Claims claims = JwtUtil.validateToken(token);
+
+
         if (path.equals("/")) {
-            HttpSession session = req.getSession(false);
-            if (session == null || session.getAttribute("userId") == null) {
+            if (claims == null || claims.get("userId", String.class) == null) {
                 res.sendRedirect(req.getContextPath() + "/login.html");
                 return;
             }
@@ -58,52 +51,53 @@ public class LoginFilterServlet implements Filter {
 
         if (path.equals("/api/single-star") || path.equals("/api/single-movie")) {
             String method = req.getMethod();
-            HttpSession session = req.getSession(false);
 
             if ("GET".equalsIgnoreCase(method)) {
-                if (session == null || session.getAttribute("userId") == null) {
+                if (claims == null || claims.get("userId", String.class) == null) {
                     res.sendRedirect(req.getContextPath() + "/login.html");
                     return;
                 }
+                req.setAttribute("claims", claims);
                 chain.doFilter(request, response);
                 return;
             }
 
             if ("POST".equalsIgnoreCase(method)) {
-                if (session == null || session.getAttribute("employeeEmail") == null) {
+                if (claims == null || claims.get("employeeEmail", String.class) == null) {
                     res.sendRedirect(req.getContextPath() + "/_dashboard/login.html");
                     return;
                 }
+                req.setAttribute("claims", claims);
                 chain.doFilter(request, response);
                 return;
             }
         }
 
         if (path.startsWith("/_dashboard")) {
-            HttpSession session = req.getSession(false);
-            if (session == null || session.getAttribute("employeeEmail") == null) {
+            if (claims == null || claims.get("employeeEmail", String.class) == null) {
                 res.sendRedirect(req.getContextPath() + "/_dashboard/login.html");
             } else {
+                req.setAttribute("claims", claims);
                 chain.doFilter(request, response);
             }
             return;
         }
 
         if (path.startsWith("/api/database-metadata")) {
-            HttpSession session = req.getSession(false);
-            if (session == null || session.getAttribute("employeeEmail") == null) {
+            if (claims == null || claims.get("employeeEmail", String.class) == null) {
                 res.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied");
             } else {
+                req.setAttribute("claims", claims);
                 chain.doFilter(request, response);
             }
             return;
         }
 
-        HttpSession session = req.getSession(false);
-        if (session == null || session.getAttribute("userId") == null) {
+        if (claims == null || claims.get("userId", String.class) == null) {
             res.sendRedirect(req.getContextPath() + "/login.html");
         }
         else {
+            req.setAttribute("claims", claims);
             chain.doFilter(request, response);
         }
     }
