@@ -43,7 +43,7 @@ public class LoginFilterServlet implements Filter {
 
 
         if (path.equals("/")) {
-            if (claims == null || claims.get("userId", String.class) == null) {
+            if (claims == null || claims.get("userId", Integer.class) == null) {
                 res.sendRedirect(req.getContextPath() + "/login.html");
                 return;
             }
@@ -53,7 +53,7 @@ public class LoginFilterServlet implements Filter {
             String method = req.getMethod();
 
             if ("GET".equalsIgnoreCase(method)) {
-                if (claims == null || claims.get("userId", String.class) == null) {
+                if (claims == null || claims.get("userId", Integer.class) == null) {
                     res.sendRedirect(req.getContextPath() + "/login.html");
                     return;
                 }
@@ -93,7 +93,7 @@ public class LoginFilterServlet implements Filter {
             return;
         }
 
-        if (claims == null || claims.get("userId", String.class) == null) {
+        if (claims == null || claims.get("userId", Integer.class) == null) {
             res.sendRedirect(req.getContextPath() + "/login.html");
         }
         else {

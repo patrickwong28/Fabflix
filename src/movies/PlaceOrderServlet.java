@@ -82,7 +82,7 @@ public class PlaceOrderServlet extends HttpServlet {
             }
 
             Claims claims = (Claims) request.getAttribute("claims");
-            int userId = Integer.parseInt(claims.get("userId", String.class));
+            int userId = claims.get("userId", Integer.class);
 
             HttpSession session = request.getSession(true);
             java.sql.Date today = new java.sql.Date(System.currentTimeMillis());
