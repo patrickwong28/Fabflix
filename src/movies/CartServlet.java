@@ -21,7 +21,7 @@ public class CartServlet extends HttpServlet {
      * response)
      */
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.setContentType("response/json");
+        response.setContentType("application/json");
 
         try {
             HttpSession session = request.getSession(false);        // Retrieve the session if it exists
@@ -59,15 +59,13 @@ public class CartServlet extends HttpServlet {
     }
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.setContentType("response/json");
+        response.setContentType("application/json");
 
         try {
             String title = request.getParameter("title");
             String movieId = request.getParameter("movieId");
             String action = request.getParameter("action");
-            HttpSession session = request.getSession(false);
-
-            if (session == null) return;
+            HttpSession session = request.getSession(true);
 
             HashMap<String, Item> shoppingCart = (HashMap<String, Item>) session.getAttribute("shoppingCart");
             if (shoppingCart == null) {

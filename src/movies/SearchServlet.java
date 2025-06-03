@@ -66,6 +66,8 @@ public class SearchServlet extends HttpServlet {
 
         String genre = request.getParameter("genre");
         String letter = request.getParameter("letter");
+        String title = request.getParameter("title");
+        String year = request.getParameter("year");
 
         if (genre != null) {
             searchQuery += "JOIN genres_in_movies AS GIM ON GIM.movieId = M.id ";
@@ -85,28 +87,28 @@ public class SearchServlet extends HttpServlet {
             searchQuery += "WHERE M.title LIKE CONCAT(?, '%') ";
             countQuery += "WHERE M.title LIKE CONCAT(?, '%') ";
         }
-        else {
+        else if (title != null && !title.trim().isEmpty()) {
             searchQuery += "JOIN stars_in_movies AS SIM ON M.id = SIM.movieId ";
             searchQuery += "JOIN stars AS S ON S.id = SIM.starId ";
             searchQuery += "WHERE MATCH(M.title) AGAINST (? IN BOOLEAN MODE) ";
-//            searchQuery += "WHERE M.title LIKE CONCAT('%', ?, '%') ";
             searchQuery += "AND M.director LIKE CONCAT('%', ?, '%') ";
             searchQuery += "AND S.name LIKE CONCAT('%', ?, '%') ";
-//            searchQuery += "AND MATCH(M.title) AGAINST (? IN BOOLEAN MODE) ";
+            if (year != null && !year.isEmpty()) {
+                searchQuery += "AND M.year = ? ";
+            }
 
             countQuery += "JOIN stars_in_movies AS SIM ON M.id = SIM.movieId ";
             countQuery += "JOIN stars AS S ON S.id = SIM.starId ";
             countQuery += "WHERE MATCH(M.title) AGAINST (? IN BOOLEAN MODE) ";
-//            countQuery += "WHERE M.title LIKE CONCAT('%', ?, '%') ";
             countQuery += "AND M.director LIKE CONCAT('%', ?, '%') ";
             countQuery += "AND S.name LIKE CONCAT('%', ?, '%') ";
-//            countQuery += "AND MATCH(M.title) AGAINST (? IN BOOLEAN MODE) ";
-
-            String year = request.getParameter("year");
-            if (!year.isEmpty()) {
-                searchQuery += "AND M.year = ?";
-                countQuery += "AND M.year = ?";
+            if (year != null && !year.isEmpty()) {
+                countQuery += "AND M.year = ? ";
             }
+        } else {
+            // fallback to avoid empty MATCH error
+            searchQuery += "WHERE M.title LIKE '%' ";
+            countQuery += "WHERE M.title LIKE '%' ";
         }
         searchQuery += ") AS MovieResults ";
 
@@ -154,18 +156,6 @@ public class SearchServlet extends HttpServlet {
         String director = request.getParameter("director");
         String star = request.getParameter("star");
 
-        String[] titleTokens = title.split("\\s+");
-        StringBuilder fullTextSearchBuilder = new StringBuilder();
-
-        // AGAINST (? in BOOLEAN SEARCH)
-        // Title column has to contain these tokens as prefix for some words
-        for (String token : titleTokens) {
-            fullTextSearchBuilder.append("+").append(token).append("* ");
-        }
-
-        String titleFullTextSearch = fullTextSearchBuilder.toString().trim();
-//        System.out.println("Title tokens: " + titleFullTextSearch);
-
         int moviesPerPage = Integer.parseInt(request.getParameter("movieCount"));
         int currentPage = Integer.parseInt(request.getParameter("page"));
         int offset = (currentPage - 1) * moviesPerPage;
@@ -176,18 +166,23 @@ public class SearchServlet extends HttpServlet {
         if (genre != null) {
             statement.setString(index++, genre);
         }
-        else if (letter != null) {
+        else if (letter != null ) {
             if (!letter.equals("*")) {
                 statement.setString(index++, letter);
             }
         }
-        else {
+        else if (title != null && !title.trim().isEmpty()) {
+            String[] titleTokens = title.split("\\s+");
+            StringBuilder fullTextSearchBuilder = new StringBuilder();
+            for (String token : titleTokens) {
+                fullTextSearchBuilder.append("+").append(token).append("* ");
+            }
+            String titleFullTextSearch = fullTextSearchBuilder.toString().trim();
+
             statement.setString(index++, titleFullTextSearch);
-//            statement.setString(index++, title);
-            statement.setString(index++, director);
-            statement.setString(index++, star);
-//            System.out.println("Search Query: " + query);
-            if (!year.isEmpty()) {
+            statement.setString(index++, director != null ? director : "");
+            statement.setString(index++, star != null ? star : "");
+            if (year != null && !year.isEmpty()) {
                 statement.setString(index++, year);
             }
         }
