@@ -54,7 +54,7 @@ spec:
     spec:
       containers:
         - name: fabflix-login-container
-          image: fabflix/cs122b-p5-fabflix-login:v1
+          image: fustin/cs122b-p5-fabflix-login:v1
           imagePullPolicy: Always
           ports:
             - name: http
