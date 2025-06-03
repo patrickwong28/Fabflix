@@ -10,28 +10,35 @@ metadata:
     nginx.ingress.kubernetes.io/session-cookie-expires: "172800"   # Session cookie expires in 2 days
     nginx.ingress.kubernetes.io/session-cookie-max-age: "172800"   # Max age for the cookie is also 2 days
 spec:
-  ingressClassName: nginx                     # Use 'nginx' as the Ingress controller
+  ingressClassName: nginx
   rules:
     - http:
         paths:
           - path: /fabflix/api/login
-            pathType: Prefix                  # Requests beginning with '/api/login' go here
-            backend:
-              service:
-                name: fabflix-login-service    # Name of the Service receiving traffic
-                port:
-                  number: 8080                # Service port to forward traffic to
-          - path: /fabflix/login.*
-            pathType: ImplementationSpecific   # Implementation-specific path matching for regex
+            pathType: Prefix
             backend:
               service:
                 name: fabflix-login-service
                 port:
                   number: 8080
-          - path: /fabflix
-            pathType: Prefix                  # All other requests matching '/' go here
+          - path: /fabflix/login.*
+            pathType: ImplementationSpecific
             backend:
               service:
-                name: fabflix-movies-service     # Name of the Service receiving traffic
+                name: fabflix-login-service
                 port:
-                  number: 8080                # Service port to forward traffic to
+                  number: 8080
+          - path: /fabflix/api/
+            pathType: Prefix
+            backend:
+              service:
+                name: fabflix-movies-service
+                port:
+                  number: 8080
+          - path: /fabflix
+            pathType: Prefix
+            backend:
+              service:
+                name: fabflix-movies-service
+                port:
+                  number: 8080
