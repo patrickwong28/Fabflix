@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: fabflix-container # Names the container within the pod as "murphy-movies-container".
-          image: fustin/cs122b-p5-fabflix:v1 # Uses the Docker image "https://hub.docker.com/r/chenliteaching/cs122b-p5-murphy" for the container.
+          image: fustin/cs122b-p5-fabflix:v2 # Uses the Docker image "https://hub.docker.com/r/chenliteaching/cs122b-p5-murphy" for the container.
           imagePullPolicy: Always # Specifies that the image should always be pulled from the repository when the image is updated.
           ports:
             - name: http
